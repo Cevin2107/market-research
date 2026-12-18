@@ -1,0 +1,115 @@
+﻿ward_code,province_code,name,kind,area_km2,population,density_km2,reference_year,metric
+10507,31,Phường Thành Đông,Phường,12.22,50307,4116.78,2025,quy_mo_dan_so_sap_xep
+10525,31,Phường Hải Dương,Phường,6.51,51522,7914.29,2025,quy_mo_dan_so_sap_xep
+10532,31,Phường Lê Thanh Nghị,Phường,8.04,81500,10136.82,2025,quy_mo_dan_so_sap_xep
+10537,31,Phường Tân Hưng,Phường,14.18,38794,2735.83,2025,quy_mo_dan_so_sap_xep
+10543,31,Phường Việt Hòa,Phường,17.02,31001,1821.45,2025,quy_mo_dan_so_sap_xep
+10546,31,Phường Chí Linh,Phường,26.79,31983,1193.84,2025,quy_mo_dan_so_sap_xep
+10549,31,Phường Chu Văn An,Phường,40.86,56251,1376.68,2025,quy_mo_dan_so_sap_xep
+10552,31,Phường Nguyễn Trãi,Phường,76.28,16098,211.04,2025,quy_mo_dan_so_sap_xep
+10570,31,Phường Trần Hưng Đạo,Phường,66.89,35932,537.18,2025,quy_mo_dan_so_sap_xep
+10573,31,Phường Trần Nhân Tông,Phường,39.97,27053,676.83,2025,quy_mo_dan_so_sap_xep
+10603,31,Phường Lê Đại Hành,Phường,31.62,24638,779.19,2025,quy_mo_dan_so_sap_xep
+10606,31,Xã Nam Sách,Xã,19.75,36758,1861.16,2025,quy_mo_dan_so_sap_xep
+10615,31,Xã Hợp Tiến,Xã,17.5,20740,1185.14,2025,quy_mo_dan_so_sap_xep
+10633,31,Xã Trần Phú,Xã,24.99,35937,1438.06,2025,quy_mo_dan_so_sap_xep
+10642,31,Xã Thái Tân,Xã,20.73,20334,980.9,2025,quy_mo_dan_so_sap_xep
+10645,31,Xã An Phú,Xã,27.25,35121,1288.84,2025,quy_mo_dan_so_sap_xep
+10660,31,Phường Ái Quốc,Phường,17.6,24736,1405.45,2025,quy_mo_dan_so_sap_xep
+10675,31,Phường Kinh Môn,Phường,11.47,24948,2175.07,2025,quy_mo_dan_so_sap_xep
+10678,31,Phường Bắc An Phụ,Phường,26.1,22780,872.8,2025,quy_mo_dan_so_sap_xep
+10705,31,Xã Nam An Phụ,Xã,25.9,27841,1074.94,2025,quy_mo_dan_so_sap_xep
+10714,31,Phường Nhị Chiểu,Phường,39.28,43799,1115.05,2025,quy_mo_dan_so_sap_xep
+10726,31,Phường Phạm Sư Mạnh,Phường,22.34,24919,1115.44,2025,quy_mo_dan_so_sap_xep
+10729,31,Phường Trần Liễu,Phường,23.87,26696,1118.39,2025,quy_mo_dan_so_sap_xep
+10744,31,Phường Nguyễn Đại Năng,Phường,17.4,29083,1671.44,2025,quy_mo_dan_so_sap_xep
+10750,31,Xã Phú Thái,Xã,28.89,46234,1600.35,2025,quy_mo_dan_so_sap_xep
+10756,31,Xã Lai Khê,Xã,30.07,42875,1425.84,2025,quy_mo_dan_so_sap_xep
+10792,31,Xã An Thành,Xã,23.66,28785,1216.61,2025,quy_mo_dan_so_sap_xep
+10804,31,Xã Kim Thành,Xã,33.79,42915,1270.05,2025,quy_mo_dan_so_sap_xep
+10813,31,Xã Thanh Hà,Xã,25.9,36173,1396.64,2025,quy_mo_dan_so_sap_xep
+10816,31,Xã Hà Bắc,Xã,26.29,36429,1385.66,2025,quy_mo_dan_so_sap_xep
+10837,31,Phường Nam Đồng,Phường,19.67,24900,1265.89,2025,quy_mo_dan_so_sap_xep
+10843,31,Xã Hà Nam,Xã,27.78,27800,1000.72,2025,quy_mo_dan_so_sap_xep
+10846,31,Xã Hà Tây,Xã,24.41,34187,1400.53,2025,quy_mo_dan_so_sap_xep
+10882,31,Xã Hà Đông,Xã,33.15,33499,1010.53,2025,quy_mo_dan_so_sap_xep
+10888,31,Xã Cẩm Giang,Xã,26.64,34523,1295.91,2025,quy_mo_dan_so_sap_xep
+10891,31,Phường Tứ Minh,Phường,14.77,30416,2059.31,2025,quy_mo_dan_so_sap_xep
+10903,31,Xã Cẩm Giàng,Xã,23.43,34025,1452.2,2025,quy_mo_dan_so_sap_xep
+10909,31,Xã Tuệ Tĩnh,Xã,17.78,27202,1529.92,2025,quy_mo_dan_so_sap_xep
+10930,31,Xã Mao Điền,Xã,24.37,43333,1778.13,2025,quy_mo_dan_so_sap_xep
+10945,31,Xã Kẻ Sặt,Xã,24.67,39554,1603.32,2025,quy_mo_dan_so_sap_xep
+10966,31,Xã Bình Giang,Xã,26.01,32925,1265.86,2025,quy_mo_dan_so_sap_xep
+10972,31,Xã Đường An,Xã,25.53,34341,1345.12,2025,quy_mo_dan_so_sap_xep
+10993,31,Xã Thượng Hồng,Xã,24.01,24584,1023.91,2025,quy_mo_dan_so_sap_xep
+10999,31,Xã Gia Lộc,Xã,21.78,46735,2145.78,2025,quy_mo_dan_so_sap_xep
+11002,31,Phường Thạch Khôi,Phường,19.94,34432,1726.78,2025,quy_mo_dan_so_sap_xep
+11020,31,Xã Yết Kiêu,Xã,21.53,33499,1555.92,2025,quy_mo_dan_so_sap_xep
+11050,31,Xã Gia Phúc,Xã,31.79,40682,1279.71,2025,quy_mo_dan_so_sap_xep
+11065,31,Xã Trường Tân,Xã,24.56,31736,1292.18,2025,quy_mo_dan_so_sap_xep
+11074,31,Xã Tứ Kỳ,Xã,30.86,37792,1224.63,2025,quy_mo_dan_so_sap_xep
+11086,31,Xã Đại Sơn,Xã,22.99,30616,1331.71,2025,quy_mo_dan_so_sap_xep
+11113,31,Xã Tân Kỳ,Xã,27.76,38172,1375.07,2025,quy_mo_dan_so_sap_xep
+11131,31,Xã Chí Minh,Xã,33.58,32636,971.89,2025,quy_mo_dan_so_sap_xep
+11140,31,Xã Lạc Phượng,Xã,24.71,28613,1157.95,2025,quy_mo_dan_so_sap_xep
+11146,31,Xã Nguyên Giáp,Xã,27.21,28127,1033.7,2025,quy_mo_dan_so_sap_xep
+11164,31,Xã Vĩnh Lại,Xã,26.15,38963,1489.98,2025,quy_mo_dan_so_sap_xep
+11167,31,Xã Tân An,Xã,24.9,27563,1106.95,2025,quy_mo_dan_so_sap_xep
+11203,31,Xã Ninh Giang,Xã,27.41,39535,1442.36,2025,quy_mo_dan_so_sap_xep
+11218,31,Xã Hồng Châu,Xã,29.59,32742,1106.52,2025,quy_mo_dan_so_sap_xep
+11224,31,Xã Khúc Thừa Dụ,Xã,28.79,33784,1173.46,2025,quy_mo_dan_so_sap_xep
+11239,31,Xã Thanh Miện,Xã,33.47,45388,1356.08,2025,quy_mo_dan_so_sap_xep
+11242,31,Xã Nguyễn Lương Bằng,Xã,21.78,33838,1553.63,2025,quy_mo_dan_so_sap_xep
+11254,31,Xã Bắc Thanh Miện,Xã,25.27,27227,1077.44,2025,quy_mo_dan_so_sap_xep
+11257,31,Xã Hải Hưng,Xã,24.85,27314,1099.15,2025,quy_mo_dan_so_sap_xep
+11284,31,Xã Nam Thanh Miện,Xã,23.99,33230,1385.16,2025,quy_mo_dan_so_sap_xep
+11311,31,Phường Hồng Bàng,Phường,12.11,113200,9347.65,2025,quy_mo_dan_so_sap_xep
+11329,31,Phường Ngô Quyền,Phường,5.81,88595,15248.71,2025,quy_mo_dan_so_sap_xep
+11359,31,Phường Gia Viên,Phường,5.01,102246,20408.38,2025,quy_mo_dan_so_sap_xep
+11383,31,Phường Lê Chân,Phường,5.65,161051,28504.6,2025,quy_mo_dan_so_sap_xep
+11407,31,Phường An Biên,Phường,6.56,116091,17696.8,2025,quy_mo_dan_so_sap_xep
+11411,31,Phường Đông Hải,Phường,57.65,50748,880.28,2025,quy_mo_dan_so_sap_xep
+11413,31,Phường Hải An,Phường,39.99,102648,2566.84,2025,quy_mo_dan_so_sap_xep
+11443,31,Phường Kiến An,Phường,11.18,67236,6013.95,2025,quy_mo_dan_so_sap_xep
+11446,31,Phường Phù Liễn,Phường,18.46,60733,3289.98,2025,quy_mo_dan_so_sap_xep
+11455,31,Phường Đồ Sơn,Phường,25.54,36494,1428.9,2025,quy_mo_dan_so_sap_xep
+11473,31,Phường Bạch Đằng,Phường,53.49,51633,965.28,2025,quy_mo_dan_so_sap_xep
+11488,31,Phường Lưu Kiếm,Phường,42.17,49376,1170.88,2025,quy_mo_dan_so_sap_xep
+11503,31,Xã Việt Khê,Xã,30.98,37936,1224.53,2025,quy_mo_dan_so_sap_xep
+11506,31,Phường Lê Ích Mộc,Phường,27.04,51853,1917.64,2025,quy_mo_dan_so_sap_xep
+11533,31,Phường Hòa Bình,Phường,19.47,47168,2422.6,2025,quy_mo_dan_so_sap_xep
+11542,31,Phường Nam Triệu,Phường,29.51,40224,1363.06,2025,quy_mo_dan_so_sap_xep
+11557,31,Phường Thiên Hương,Phường,21.1,45140,2139.34,2025,quy_mo_dan_so_sap_xep
+11560,31,Phường Thủy Nguyên,Phường,45.34,71731,1582.07,2025,quy_mo_dan_so_sap_xep
+11581,31,Phường An Dương,Phường,31.23,76879,2461.7,2025,quy_mo_dan_so_sap_xep
+11593,31,Phường An Phong,Phường,27.92,44660,1599.57,2025,quy_mo_dan_so_sap_xep
+11602,31,Phường Hồng An,Phường,27.64,64771,2343.38,2025,quy_mo_dan_so_sap_xep
+11617,31,Phường An Hải,Phường,19.96,77086,3862.02,2025,quy_mo_dan_so_sap_xep
+11629,31,Xã An Lão,Xã,26.39,47189,1788.14,2025,quy_mo_dan_so_sap_xep
+11635,31,Xã An Trường,Xã,25.54,30256,1184.65,2025,quy_mo_dan_so_sap_xep
+11647,31,Xã An Quang,Xã,21.4,29091,1359.39,2025,quy_mo_dan_so_sap_xep
+11668,31,Xã An Khánh,Xã,24.16,33936,1404.64,2025,quy_mo_dan_so_sap_xep
+11674,31,Xã An Hưng,Xã,20.23,25535,1262.23,2025,quy_mo_dan_so_sap_xep
+11680,31,Xã Kiến Thụy,Xã,20.18,38020,1884.04,2025,quy_mo_dan_so_sap_xep
+11689,31,Phường Hưng Đạo,Phường,18.64,37859,2031.06,2025,quy_mo_dan_so_sap_xep
+11692,31,Phường Dương Kinh,Phường,27.96,27339,977.79,2025,quy_mo_dan_so_sap_xep
+11713,31,Xã Nghi Dương,Xã,19.48,25660,1317.25,2025,quy_mo_dan_so_sap_xep
+11725,31,Xã Kiến Minh,Xã,16.32,26181,1604.23,2025,quy_mo_dan_so_sap_xep
+11728,31,Xã Kiến Hưng,Xã,21.02,28044,1334.16,2025,quy_mo_dan_so_sap_xep
+11737,31,Phường Nam Đồ Sơn,Phường,21.0,30372,1446.29,2025,quy_mo_dan_so_sap_xep
+11749,31,Xã Kiến Hải,Xã,31.86,44862,1408.1,2025,quy_mo_dan_so_sap_xep
+11755,31,Xã Tiên Lãng,Xã,27.89,40446,1450.2,2025,quy_mo_dan_so_sap_xep
+11761,31,Xã Quyết Thắng,Xã,22.15,22560,1018.51,2025,quy_mo_dan_so_sap_xep
+11779,31,Xã Tân Minh,Xã,33.0,36598,1109.03,2025,quy_mo_dan_so_sap_xep
+11791,31,Xã Tiên Minh,Xã,36.48,36236,993.31,2025,quy_mo_dan_so_sap_xep
+11806,31,Xã Chấn Hưng,Xã,32.11,26092,812.58,2025,quy_mo_dan_so_sap_xep
+11809,31,Xã Hùng Thắng,Xã,43.59,26877,616.59,2025,quy_mo_dan_so_sap_xep
+11824,31,Xã Vĩnh Bảo,Xã,30.6,45332,1481.44,2025,quy_mo_dan_so_sap_xep
+11836,31,Xã Vĩnh Thịnh,Xã,21.5,26382,1227.07,2025,quy_mo_dan_so_sap_xep
+11842,31,Xã Vĩnh Thuận,Xã,23.5,28879,1228.89,2025,quy_mo_dan_so_sap_xep
+11848,31,Xã Vĩnh Hòa,Xã,21.66,28176,1300.83,2025,quy_mo_dan_so_sap_xep
+11875,31,Xã Vĩnh Hải,Xã,32.21,37574,1166.53,2025,quy_mo_dan_so_sap_xep
+11887,31,Xã Vĩnh Am,Xã,27.34,34562,1264.16,2025,quy_mo_dan_so_sap_xep
+11911,31,Xã Nguyễn Bỉnh Khiêm,Xã,26.37,24575,931.93,2025,quy_mo_dan_so_sap_xep
+11914,31,Đặc khu Cát Hải,Đặc khu,286.98,71211,248.14,2025,quy_mo_dan_so_sap_xep
+11948,31,Đặc khu Bạch Long Vĩ,Đặc khu,3.07,686,223.45,2025,quy_mo_dan_so_sap_xep

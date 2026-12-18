@@ -1,0 +1,325 @@
+import assert from 'node:assert/strict';
+import {readFileSync as read, writeFileSync as write, existsSync, mkdirSync, copyFileSync} from 'node:fs';
+import {hash} from 'node:crypto';
+import {normalize} from '../../src/domain.js';
+import {check,intersects} from './check.mjs';
+const json=p=>JSON.parse(read(p));
+const sha=p=>hash('sha256',read(p));
+const base='data/processed/',stage='data/staging/',biz=stage+'business/';
+export const local=base+'local/';
+export const verified=base+'verified/';
+export const verifiedHash='adf15a79174e5e9fb326c1fa0fc49a0f656652441eaf7a0105d15191914ae01b';
+export const expanded=base+'coverage1011/';
+export const sites1043=base+'sites1043/';
+export const sites1136=base+'sites1136/';
+export const expand17=base+'expand17/';
+export function checkExpand17(dir=expand17){
+  const m=json(dir+'manifest.json'),prior=json(sites1136+'manifest.json'),spec=normalize(m);
+  assert.equal(m.revision.id,'hp-expand-20261218-17');
+  assert.equal(m.distribution,'internal_only');
+  assert.equal(m.revision.parent,'e7f1aa9c6d0af7a4cc5cac7d76b8c8364170ac93f45436682ae47c7410ec86eb');
+  assert.equal(m.revision.parent,sha(sites1136+'manifest.json'));
+  assert.equal(sha(dir+'CDLA-Permissive-2.0.txt'),prior.revision.license_sha256);
+  for(const id of ['province','wards','population','roads'])assert.deepEqual(m.layers[id],prior.layers[id]);
+  for(const item of catalog(m))assert.equal(sha(dir+item.file),item.sha256,item.file);
+  const audit=stage+'expand17/';
+  assert.equal(sha(audit+'audit.json'),m.revision.sites.audit_sha256);
+  assert.equal(sha(audit+'coverage-114.csv'),m.revision.sites.coverage_sha256);
+  const wards=json(dir+'wards.geojson').features;
+  const data={};
+  for(const id of ['poi','companies']){
+    const l=spec[id],index=data[id]=new Map();
+    for(const part of [l,l.review]){
+      const before=json(sites1136+part.file).features,after=json(dir+part.file).features;
+      assert.deepEqual(after.slice(0,before.length),before);
+      assert.equal(after.length,part===l?(l.core_count??l.osm_count):part.count);
+      for(const [i,f] of after.entries()){
+        assert(!index.has(f.id),f.id);index.set(f.id,f);
+        if(i<before.length)continue;
+        const p=f.properties,xy=f.geometry.coordinates;
+        assert(f.geometry.type==='Point'&&xy.length===2&&xy.every(Number.isFinite));
+        assert.deepEqual(wards.filter(w=>intersects(xy,w.geometry)).map(w=>w.id),[p.ward_code],f.id);
+        assert(p.source&&p.coordinate_method);
+        assert.equal(p.source_license,part===l?'ODbL-1.0':'CDLA-Permissive-2.0');
+        if(part!==l)assert(p.review_only&&p.provider&&p.dataset_release);
+        if(id==='companies')assert(p.verification&&p.name&&p.operating_status==='unknown');
+      }
+    }
+    assert.equal(index.size,l.count);
+  }
+  const links=new Set(),categories={},stats={};
+  for(const w of wards)stats[w.id]={poi:0,osm_poi:0,overture_review:0,businesses:null,linked_poi:0};
+  for(const {properties:p} of data.poi.values()){
+    const row=stats[p.ward_code];row.poi++;row[p.review_only?'overture_review':'osm_poi']++;
+    categories[p.category]=(categories[p.category]||0)+1;
+  }
+  assert.deepEqual(categories,spec.poi.categories);
+  for(const f of data.companies.values()){
+    const p=f.properties,ref=p.existing_poi_id||p.related_poi_id;
+    const row=stats[p.ward_code];row.businesses=(row.businesses||0)+1;
+    if(!ref)continue;
+    const poi=data.poi.get(ref);
+    assert(poi&&!links.has(ref)&&poi.properties.ward_code===p.ward_code);
+    assert.deepEqual(poi.geometry.coordinates,f.geometry.coordinates);
+    links.add(ref);row.linked_poi++;
+  }
+  for(const [code,t] of Object.entries(stats)){
+    t.combined_unique=t.poi+(t.businesses||0)-t.linked_poi;
+    for(const [key,value] of Object.entries(t))assert.equal(m.coverage_by_ward[code][key],value,code+':'+key);
+  }
+  assert.equal(links.size,spec.companies.linkedPoi);
+  const combined=data.poi.size+data.companies.size-links.size;
+  assert.equal(combined,m.revision.sites.combined_unique);
+  assert.equal(wards.length,114);
+  return {revision:m.revision.id,poi:data.poi.size,businesses:data.companies.size,linked:links.size,combined};
+}
+export function check1136(){
+  const dir=sites1136,m=json(dir+'manifest.json'),old=json(sites1043+'manifest.json');
+  assert.equal(sha(dir+'manifest.json'),'e7f1aa9c6d0af7a4cc5cac7d76b8c8364170ac93f45436682ae47c7410ec86eb');
+  assert.equal(m.revision.parent,sha(sites1043+'manifest.json'));
+  assert.equal(m.distribution,'internal_only');
+  assert.equal(sha(dir+'CDLA-Permissive-2.0.txt'),m.revision.license_sha256);
+  for(const k of ['province','wards','population','roads','poi'])assert.deepEqual(old.layers[k],m.layers[k]);
+  for(const item of catalog(m))assert.equal(sha(dir+item.file),item.sha256,item.file);
+  const spec=normalize(m).companies,wards=json(dir+'wards.geojson').features;
+  const sites=[spec,spec.review].flatMap(part=>{
+    const before=json(sites1043+part.file).features,after=json(dir+part.file).features;
+    assert.deepEqual(after.slice(0,before.length),before);
+    assert.equal(after.length,part.core_count??part.count);
+    return after;
+  });
+  assert.equal(new Set(sites.map(f=>f.id)).size,spec.count);
+  assert.equal(sites.length,144);
+  const byWard=new Map();
+  for(const f of sites){
+    const code=f.properties.ward_code;
+    assert.deepEqual(wards.filter(w=>intersects(f.geometry.coordinates,w.geometry)).map(w=>w.id),[code]);
+    byWard.set(code,(byWard.get(code)||0)+1);
+  }
+  assert.equal(wards.length,114);
+  for(const w of wards)assert.equal(m.coverage_by_ward[w.id].businesses,byWard.get(w.id)??null);
+  assert.equal(byWard.size,48);
+  return {revision:m.revision.id,sites:sites.length,wards:byWard.size};
+}
+export function checkSites(){
+  const pin='cc3f016046ac5cef0edd7e128a64a1e3aa9b583ae2a1856d5b3baaf53c100075';
+  const m=json(sites1043+'manifest.json'),old=json(expanded+'manifest.json');
+  assert.equal(sha(sites1043+'manifest.json'),pin);
+  assert.equal(m.revision.parent,sha(expanded+'manifest.json'));
+  assert.equal(m.distribution,'internal_only');
+  assert.equal(sha(sites1043+'CDLA-Permissive-2.0.txt'),m.revision.license_sha256);
+  for(const id of ['province','wards','population','roads','poi'])assert.deepEqual(m.layers[id],old.layers[id]);
+  for(const item of catalog(m))assert.equal(sha(sites1043+item.file),item.sha256,item.file);
+  const layer=normalize(m).companies, features=file=>json(sites1043+file).features;
+  const sites=[...features(layer.file),...features(layer.review.file)];
+  const wards=features('wards.geojson'),byWard=new Map();
+  assert.deepEqual(sites.slice(0,128),json(expanded+'businesses.geojson').features);
+  assert.equal(new Set(sites.map(f=>f.id)).size,139);
+  assert.equal(sites.length,layer.count);
+  for(const f of sites){
+    const code=f.properties.ward_code;
+    assert.deepEqual(wards.filter(w=>intersects(f.geometry.coordinates,w.geometry)).map(w=>w.id),[code]);
+    byWard.set(code,(byWard.get(code)||0)+1);
+  }
+  for(const w of wards)assert.equal(m.coverage_by_ward[w.id].businesses,byWard.get(w.id)??null);
+  assert.equal(byWard.size,44);
+  return {revision:m.revision.id,sites:sites.length,wards:byWard.size};
+}
+export function checkExpanded(){
+  const m=json(expanded+'manifest.json'),spec=normalize(m);
+  assert.equal(sha(expanded+'manifest.json'),'fcc329f48c5b37bbe97a91fb058eb479c7d49e6270c2b61086c50c79bcc3ba8c');
+  assert.equal(m.revision.parent,sha(verified+'manifest.json'));
+  assert.equal(sha(expanded+'CDLA-Permissive-2.0.txt'),m.revision.license_sha256);
+  const prior=json(verified+'manifest.json');
+  for(const id of ['province','wards','population','roads'])assert.deepEqual(m.layers[id],prior.layers[id]);
+  for(const item of catalog(m))assert.equal(sha(expanded+item.file),item.sha256,item.file);
+  const wards=json(expanded+'wards.geojson').features;
+  for(const [layer,key] of [[spec.poi,'poi'],[spec.companies,'businesses']]){
+    const fs=json(expanded+layer.file).features;
+    if(layer.review)fs.push(...json(expanded+layer.review.file).features);
+    assert.equal(fs.length,layer.count);
+    assert.equal(new Set(fs.map(f=>f.id)).size,layer.count);
+    const counts={};
+    for(const f of fs){
+      const code=f.properties.ward_code;
+      assert.deepEqual(wards.filter(w=>intersects(f.geometry.coordinates,w.geometry)).map(w=>w.id),[code]);
+      counts[code]=(counts[code]||0)+1;
+    }
+    for(const w of wards)assert.equal(counts[w.id]??(key==='poi'?0:null),m.coverage_by_ward[w.id][key]);
+  }
+  return {revision:m.revision.id,poi:spec.poi.count,businesses:spec.companies.count};
+}
+export function catalog(m){
+  return Object.values(m.layers).flatMap(s=>s.file==='wards'?Object.values(s.by_ward).flatMap(w=>w.shards):s.review?[s,s.review]:[s]);
+}
+export function checkLocal(dir=local){
+  const m=json(dir+'manifest.json'),spec=normalize(m);
+  const revision=dir===verified;
+  if(revision){
+    assert.equal(sha(dir+'manifest.json'),verifiedHash);
+    assert.equal(m.revision.parent,sha(local+'manifest.json'));
+    assert.deepEqual(m.layers.roads,json(local+'manifest.json').layers.roads);
+  }
+  assert.equal(spec.poi.count,revision?1502:1425);
+  assert.equal(spec.roads.count,101454);
+  assert.equal(m.sources.OSM_FULL.sha256,'305e3ffa8dee6cbc35b8926debe1d70632bac7406c6670e60e161449b74e4a35');
+  assert.equal(m.profile,'hp-local-2');
+  const wards=json(base+'wards.geojson').features;
+  const city=json(base+'province.geojson').features[0];
+  const original=json(base+'manifest.json');
+  for(const key of ['province','wards','population'])assert.equal(m.layers[key].sha256,original.layers[key].sha256);
+  if(!revision)assert.equal(m.layers.businesses.sha256,'553b176ba279f6053d73631a7a6e777b8a7b2b644bd3f2ee95bd3bd8de109439');
+  const table=m.coverage_by_ward, codes=wards.map(f=>f.id).sort();
+  assert.deepEqual(Object.keys(table).sort(),codes);
+  assert.deepEqual(Object.keys(spec.roads.by_ward).sort(),codes);
+  const roads=new Set(),pois=new Set(),sites=new Set(),positions=new Set(),byCode={};
+  for(const c of codes)byCode[c]={roads:0,poi:0,businesses:null};
+  for(const info of catalog(m)){
+    const file=dir+info.file;
+    assert.equal(sha(file),info.sha256,'SHA-256 '+file);
+    const fc=json(file);
+    assert(fc.type==='FeatureCollection'&&new Set(fc.features.map(f=>f.id)).size===fc.features.length);
+    if(info.count!=null)assert.equal(fc.features.length,info.count);
+    if(/^\d{5}-roads-\d+\.geojson$/.test(info.file)){
+      const code=info.file.slice(0,5);
+      for(const f of fc.features){
+        assert(f.properties.ward_code===code&&/^way\/\d+$/.test(f.id));
+        byCode[code].roads++;roads.add(f.id);
+      }
+    }
+    if(!['poi.geojson','businesses.geojson'].includes(info.file))continue;
+    for(const f of fc.features){
+      const p=f.properties, xy=f.geometry.coordinates, code=p.ward_code;
+      assert(f.geometry.type==='Point'&&xy.length===2&&xy.every(Number.isFinite));
+      assert(typeof code==='string'&&byCode[code]);
+      if(info.file==='poi.geojson'){
+        assert(p.osm_url==='https://www.openstreetmap.org/'+f.id);
+        pois.add(f.id);byCode[code].poi++;
+      }else{
+        assert(p.address&&p.address_source_url?.startsWith('https://')&&(p.coordinate_source_url||p.osm_url)?.startsWith('https://'));
+        assert(p.position_note&&p.position_accuracy_m===null&&p.verification!=='verified');
+        assert(intersects(xy,city.geometry));
+        assert.deepEqual(wards.filter(w=>intersects(xy,w.geometry)).map(w=>w.id),[code]);
+        assert(!positions.has(xy.join(',')));positions.add(xy.join(','));
+        sites.add(f.id);byCode[code].businesses=(byCode[code].businesses??0)+1;
+      }
+    }
+  }
+  for(const code of codes){
+    const t=table[code],r=byCode[code];
+    assert(t.osm==='queried_in_country_extract'&&t.admin===1&&t.population===1);
+    for(const k of Object.keys(r))assert.equal(r[k],t[k],code+' '+k);
+    assert.equal(r.roads,spec.roads.by_ward[code].count);
+  }
+  assert.equal(roads.size,spec.roads.count);
+  assert.equal(spec.roads.sha256,hash('sha256',JSON.stringify(spec.roads.by_ward)));
+  assert.equal(pois.size,spec.poi.count);
+  assert.equal(sites.size,spec.companies.count);
+  return {roads:roads.size,poi:pois.size,businesses:sites.size,wards:codes.length};
+}
+
+async function prepare(dir){
+  await check();
+  const {verifyExtract}=await import('./verify-extract.mjs');
+  const qa=await verifyExtract(dir);
+  const g=json(dir+'/manifest.json');
+  assert(g.source.country_footprint.covers_ward_union&&g.source.filename_date==='2026-12-16'&&g.source.md5==='aaf74f5d08effd2d339c665270e5a56d');
+  const tmp=stage+'release-'+qa.manifest_sha256.slice(0,12)+'/';
+  mkdirSync(tmp,{recursive:true});
+  const m=json(base+'manifest.json'),L=m.layers;
+  const admin=json(stage+'admin/audit.json'),review=json(biz+'review.json'),heza=json(biz+'heza-summary.json');
+  const files=json('data/raw/snapshot-checksums.json');
+  for(const [file,h] of Object.entries(admin.input_sha256))assert.equal(sha(file),h);
+  const source=(file,url,license,method)=>({...files[file],url,license,method,date:'2026-12-18'});
+  const geo='https://raw.githubusercontent.com/truongdinh018/GeoVN/main/data/';
+  const originalBoxes=m.sample_bboxes;delete m.sample_bboxes;
+  const refs=[...read('docs/data/source-registry.md','utf8').matchAll(/^\| (LEGAL_\w+|HP_HONG_PHAT) \| .*?\]\((https:[^)]+)\)/gm)];
+  Object.assign(m,{version:2,profile:'hp-local-2',distribution:'internal_only',osm_snapshot_date:g.source.filename_date,
+    checked:'2026-12-18',extracted_utc:g.extracted_utc,topology:admin.topology,
+    sources:{
+      ...Object.fromEntries(refs.map(([,k,url])=>[k,{url,sha256:null,license:'reference_only',date:'2026-12-18'}])),
+      ADMIN_GEOVN:[source('geovn-provinces.geojson',geo+'provinces.geojson','review_required','code=31'),
+        source('geovn-wards.geojson',geo+'wards/31.geojson','review_required','provinceCode=31')],
+      POP_DCV:source('population-haiphong-source.csv','https://github.com/HuyChuong/vietnam-administrative-units/blob/main/data/xa.csv','CC BY 4.0 · ChuongKT','ma_tinh=31; ma_xa → ward_code; density=population/area'),
+      crosschecks:admin.web_checks,OSM_FULL:{...g.source,license:g.license,mask:g.mask,highway:g.highway,poi:g.poi_tags,alley:[g.alley_tag,g.alley_name],
+        exclusions:g.counts.exclusions_by_reason,stage_manifest_sha256:qa.manifest_sha256},
+      OSM_PILOT:{date:'2026-12-18',boxes:originalBoxes,license:'ODbL-1.0',snapshots:Object.values(files).filter(s=>s.url)},
+      HP_ENV:{url:json(stage+'monitoring.json').url,date:'2026-12-18',sha256:sha(stage+'stations.pdf'),license:'internal reference only',
+        method:'section I. Address matched to independent plant coordinates. Never use monitoring stations as plant locations.',before:88,after:review.audit.length},
+      GEM:{date:'2026-12-18',license:'GEM Wiki CC BY-NC-SA unless stated otherwise',method:'WGS84. SHA-256 of JSON [lon,lat,url] extracted via web, direct HTTP 403.',rows:review.audit},
+      SITES:{date:'2026-12-18',license:'internal reference only',method:'site polygons VN-2000 or port publications',before:7,after:5,
+        checks:json(biz+'source-byte-check.json').filter(c=>c.valid_container)},
+      HEZA:{url:heza.url,date:heza.downloaded,sha256:heza.sha256,license:heza.license,method:'internal screening only, not a point source',before:heza.rows,after:0}
+    },coverage_by_ward:{},qa});
+  for(const key of ['province','wards','population']){
+    copyFileSync(base+L[key].file,tmp+L[key].file);
+    L[key].before=L[key].count;
+  }
+  const pending=[], byWard={},firms=json(biz+'sites.geojson').features;
+  for(const [code,c] of Object.entries(g.coverage)){
+    for(const s of c.roads.shards)copyFileSync(dir+'/'+s.file,tmp+s.file);
+    for(const s of c.poi.shards)pending.push(...json(dir+'/'+s.file).features);
+    byWard[code]=c.roads;
+    m.coverage_by_ward[code]={admin:1,population:1,osm:c.status,roads:c.roads.count,poi:c.poi.count,
+      businesses:firms.filter(f=>f.properties.ward_code===code).length||null};
+  }
+  const output=(key,features,coverage,source_ids,before)=>{
+    const file=key+'.geojson';
+    write(tmp+file,JSON.stringify({type:'FeatureCollection',features})+'\n');
+    L[key]={file,count:features.length,coverage,source_ids,before,sha256:sha(tmp+file)};
+  };
+  // Screen same-name pairs within each category, without assuming two branches are one.
+  const hold=new Map(), bins=new Map();
+  for(const f of pending){
+    const name=f.properties.name?.normalize('NFC').toLowerCase().trim().replace(/\s+/gu,' ');
+    if(!name)continue;
+    const key=f.properties.category+'|'+name;
+    const group=bins.get(key)??[];
+    const [x,y]=f.geometry.coordinates;
+    for(const other of group){
+      const [a,b]=other.geometry.coordinates,d=111195*Math.hypot((x-a)*Math.cos(y*Math.PI/180),y-b);
+      if(d>50)continue;
+      const area=id=>!id.startsWith('node/');
+      const [keep,review]=[f.id,other.id].sort((u,v)=>Number(area(v))-Number(area(u))||Number(u.split('/')[1])-Number(v.split('/')[1]));
+      hold.set(review,{keep,review,meters:Math.round(d*100)/100});
+    }
+    group.push(f);bins.set(key,group);
+  }
+  assert.equal(hold.size,qa.warnings.same_name_within_50m);
+  const points=pending.filter(f=>!hold.has(f.id));
+  for(const [code,row] of Object.entries(m.coverage_by_ward))row.poi=points.filter(f=>f.properties.ward_code===code).length;
+  m.sources.HP_HONG_PHAT.sha256=sha(biz+'hongphat.pdf');
+  m.sources.HP_INDUSTRY={url:'https://cdn.haiphong.gov.vn/gov-hpg/6326/tintuc/2026/9/1.-gui-so-ban-nganh-de-xuat-cncl-dx.signed639252607610709129.pdf',date:'2026-12-18',sha256:sha(biz+'industry.pdf'),license:'internal reference only',
+    method:'name and location review, OSM facility feature in same ward',before:306,after:10};
+  m.sources.OSM_FULL.poi_review={rule:'same nonempty NFC lower-case name, same group within 50 m: hold one, prefer area then lower ID',pairs:[...hold.values()]};
+  assert.equal(qa.manifest_sha256,'2f63df824682072f5ab85d5f6ee3b55d2434fcd53e24d53fdaffe9f5d54e0322');
+  output('businesses',firms,'pilot',['OSM_PILOT','HP_HONG_PHAT','SITES','HP_ENV','GEM','OSM_FULL','HP_INDUSTRY'],{pbf_candidates:306,osm:3,facilities:7,plant_matches:9});
+  output('poi',points,'osm_extract',['OSM_FULL'],g.counts.poi_before_dedup);
+  L.poi.categories=Object.fromEntries(Object.entries(Object.groupBy(points,f=>f.properties.category)).map(([k,a])=>[k,a.length]));
+  L.poi.types=Object.fromEntries(Object.entries(Object.groupBy(points,f=>f.id.split('/')[0])).map(([k,a])=>[k,a.length]));
+  L.poi.before_vietnam=g.counts.poi_candidates_vn;
+  L.poi.after_area_screen=qa.poi_output;
+  L.roads={file:'wards',count:qa.roads_unique,before_vietnam:g.counts.road_candidates_vn,coverage:'osm_extract',
+    source_ids:['OSM_FULL'],by_ward:byWard,sha256:hash('sha256',JSON.stringify(byWard)),digest_scope:'JSON.stringify(by_ward)'};
+  for(const layer of Object.values(L))for(const id of layer.source_ids)assert(m.sources[id],id);
+  write(tmp+'manifest.json',JSON.stringify(m)+'\n');
+  console.log('Stage',tmp,checkLocal(tmp));
+  if(process.argv.includes('--integrate')){
+    mkdirSync(local,{recursive:true});
+    for(const {file} of catalog(m))copyFileSync(tmp+file,local+file);
+    copyFileSync(tmp+'manifest.json',local+'manifest.json');
+    console.log('Integrated',checkLocal());
+  }
+}
+if(import.meta.main){
+  if(process.argv[2] && process.argv[2]!=='--check')await prepare(process.argv[2]);
+  else if(existsSync(local+'manifest.json')){
+    console.log(checkLocal());
+    if(existsSync(verified+'manifest.json'))console.log('Verified revision',checkLocal(verified));
+    if(existsSync(expanded+'manifest.json'))console.log(checkExpanded());
+    if(existsSync(sites1043+'manifest.json'))console.log(checkSites());
+    if(existsSync(sites1136+'manifest.json'))console.log(check1136());
+    if(existsSync(expand17+'manifest.json'))console.log(checkExpand17());
+  }
+  else console.log('No local release, pilot only');
+}

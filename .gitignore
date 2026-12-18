@@ -1,0 +1,10 @@
+dist/
+.qa/
+.npm-cache/
+node_modules/
+.env*
+*.log
+__pycache__/
+
+data/staging/
+data/processed/local/

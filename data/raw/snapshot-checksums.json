@@ -1,0 +1,49 @@
+{
+  "geovn-provinces.geojson": {
+    "original_sha256": "560fcd939be81080699498eb494ecad5f55b44b44a8a3839936d93d8101df7e9",
+    "snapshot_sha256": "874b04f7478120a4b12cb68627319af81ccc1f1b98460e63a5dea0a41b79bdd3",
+    "records": 1
+  },
+  "geovn-wards.geojson": {
+    "original_sha256": "6c4707b6d244fdcef590a298dd5aab8355b6432857cc2a7be9ef84e3f54c4d69",
+    "snapshot_sha256": "8fe5d1cf31b1b3670602f0571e01efb042804cdb47feaa8d0ab8dcf079f2b4cf",
+    "records": 114
+  },
+  "population-haiphong-source.csv": {
+    "original_sha256": "33f8810314511fd0996a569fd3a21c1cbdc668dcbebdec63c038f188cce1e618",
+    "snapshot_sha256": "b574de03e129201c0da9343b4e99d317d22ac3afcbacf1eb0c61fb8ba5830d1c",
+    "records": 114
+  },
+  "osm-an-phong.osm": {
+    "original_sha256": "6a0a78b0ddf651a9de54c99e4be206bc21ed9a11ad4c615187a06e2a592bba87",
+    "snapshot_sha256": "108a91d1ad4265b741621027ba3ad4369111b569cf9b77e51238a1129afb0c89",
+    "url": "https://api.openstreetmap.org/api/0.6/map?bbox=106.5500000,20.8830000,106.5740000,20.9050000",
+    "license": "ODbL-1.0",
+    "retained_ways": 281,
+    "retained_tagged_nodes": 0
+  },
+  "osm-dong.osm": {
+    "original_sha256": "b9f0a228344d7d6d10df4d51a15a03e79b86322193efa629ae91dda66c710588",
+    "snapshot_sha256": "bdf176874bd50b4902500625b6eeec2f471d49e70d2263a5f26b8589e73ad12e",
+    "url": "https://api.openstreetmap.org/api/0.6/map?bbox=106.6760000,20.8520000,106.6880000,20.8610000",
+    "license": "ODbL-1.0",
+    "retained_ways": 386,
+    "retained_tagged_nodes": 146
+  },
+  "osm-tay.osm": {
+    "original_sha256": "ad2307504a60f2c09db9ea4f19fda90afdbcc8ce6c67ab5f5ab11d2a4fd62ac8",
+    "snapshot_sha256": "017f8febe11feb3eaf8b98f05a3cf213aa087cb58f708a50a5a790c38f776486",
+    "url": "https://api.openstreetmap.org/api/0.6/map?bbox=106.3130000,20.9350000,106.3250000,20.9450000",
+    "license": "ODbL-1.0",
+    "retained_ways": 166,
+    "retained_tagged_nodes": 2
+  },
+  "osm-tu-minh.osm": {
+    "original_sha256": "15d838f31ac4928bd3581ba402204a4c8fd57630178d968e9c6b6f95458a931c",
+    "snapshot_sha256": "204158f65407a28bdfdcc016a3fd5fe5705430d1a45c04f43a6fe1980088a17e",
+    "url": "https://api.openstreetmap.org/api/0.6/map?bbox=106.2580000,20.9380000,106.2810000,20.9600000",
+    "license": "ODbL-1.0",
+    "retained_ways": 311,
+    "retained_tagged_nodes": 0
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "province_code": "31",
+  "crs": "OGC:CRS84",
+  "bounds": [
+    106.126171,
+    20.125148,
+    107.739616,
+    21.234481
+  ],
+  "admin_effective_date": "2025-07-01",
+  "osm_snapshot_date": "2026-12-18",
+  "osm_attribution": "© OpenStreetMap contributors",
+  "osm_license": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "sample_bboxes": [
+    [
+      106.55,
+      20.883,
+      106.574,
+      20.905
+    ],
+    [
+      106.676,
+      20.852,
+      106.688,
+      20.861
+    ],
+    [
+      106.313,
+      20.935,
+      106.325,
+      20.945
+    ],
+    [
+      106.258,
+      20.938,
+      106.281,
+      20.96
+    ]
+  ],
+  "layers": {
+    "province": {
+      "count": 1,
+      "coverage": "post_merger_snapshot",
+      "file": "province.geojson",
+      "sha256": "3e6d52ddafe86d1c200ef4609a73cb7fda7fbee77dd7308dd2c2586bd0f84d10",
+      "source_ids": [
+        "ADMIN_GEOVN",
+        "LEGAL_202"
+      ]
+    },
+    "wards": {
+      "count": 114,
+      "coverage": "post_merger_snapshot",
+      "file": "wards.geojson",
+      "sha256": "c1b01abba01fca979e9fd51127aa61214710e0bb7580b341e0a231a55167dc61",
+      "source_ids": [
+        "ADMIN_GEOVN",
+        "LEGAL_1669",
+        "LEGAL_19"
+      ]
+    },
+    "population": {
+      "count": 114,
+      "coverage": "post_merger_snapshot",
+      "file": "population.geojson",
+      "sha256": "913d0a70a7302c8ebb9fe1548bc15a720274df79fb9919807e495d428b59ff6b",
+      "source_ids": [
+        "ADMIN_GEOVN",
+        "POP_DCV",
+        "LEGAL_202"
+      ]
+    },
+    "roads": {
+      "count": 1123,
+      "coverage": "pilot",
+      "file": "roads.geojson",
+      "sha256": "195065ecd7aa43bdda3dabcca33f51e296cbd3fe46c98299dffe3574885a3073",
+      "source_ids": [
+        "OSM_PILOT"
+      ]
+    },
+    "poi": {
+      "count": 163,
+      "coverage": "pilot",
+      "file": "poi.geojson",
+      "sha256": "e11f4b1028d4f8983671f941ac727c23f95895be337c3de314826c8853ddada4",
+      "source_ids": [
+        "OSM_PILOT"
+      ]
+    },
+    "businesses": {
+      "count": 3,
+      "coverage": "pilot",
+      "file": "businesses.geojson",
+      "sha256": "578ac37b5519bb7a41884ca5fed190064264e9586d19eb02ec13491bd7f58537",
+      "source_ids": [
+        "OSM_PILOT",
+        "HP_HONG_PHAT"
+      ]
+    }
+  }
+}

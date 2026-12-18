@@ -1,0 +1,115 @@
+stt_nguon,ten_nguon,dien_tich_km2,dan_so,mat_do_nguoi_km2,dan_so_goc,ghi_chu,nguon
+1,Hồng Bàng,12.11,113200,9348,"113.200",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+2,Hồng An,27.64,64771,2343,"64.771",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+3,Lê Chân,5.65,161051,28505,"161.051",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+4,An Biên,6.56,116091,17697,"116.091",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+5,Ngô Quyền,5.81,88595,15249,"88.595",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+6,Gia Viên,5.01,102246,20408,"102.246",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+7,Hải An,39.99,102648,2567,"102.648",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+8,Đông Hải,57.65,50748,880,"50.748",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+9,Nam Đồ Sơn,21,30372,1446,"30.372",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+10,Đồ Sơn,25.54,36494,1429,"36.494",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+11,Hưng Đạo,18.64,37859,2031,"37.859",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+12,Dương Kinh,27.96,27339,978,"27.339",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+13,Kiến An,11.18,67236,6014,"67.236",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+14,Phù Liễn,18.46,60733,3290,"60.733",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+15,An Dương,31.23,76879,2462,"76.879",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+16,An Hải,19.96,77086,3862,"77.086",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+17,An Phong,27.92,44660,1600,"44.660",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+18,Thủy Nguyên,45.34,71731,1582,"71.731",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+19,Nam Triệu,29.51,40224,1363,"40.224",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+20,Lê Ích Mộc,27.04,51853,1918,"51.853",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+21,Thiên Hương,21.1,45140,2139,"45.140",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+22,Hòa Bình,19.47,47168,2423,"47.168",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+23,Bạch Đằng,53.49,51633,965,"51.633",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+24,Việt Khê,30.98,37936,1225,"37.936",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+25,Lưu Kiếm,42.17,49376,1171,"49.376",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+26,Kiến Thụy,20.18,37020,1834,"37.020",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+27,Kiến Minh,16.32,26181,1604,"26.181",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+28,Kiến Hải,31.86,44862,1408,"44.862",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+29,Kiến Hưng,21.02,28044,1334,"28.044",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+30,Nghi Dương,19.48,25660,1317,"25.660",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+31,Quyết Thắng,22.15,22560,1019,"22.560",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+32,Tiên Lãng,27.89,40446,1450,"40.446",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+33,Tân Minh,33,36598,1109,"36.598",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+34,Tiên Minh,36.48,36236,993,"36.236",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+35,Chấn Hưng,32.11,26092,813,"26.092",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+36,Hùng Thắng,43.59,26877,617,"26.877",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+37,An Lão,26.39,47189,1788,"47.189",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+38,An Hưng,20.23,25535,1262,"25.535",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+39,An Quang,21.4,29091,1359,"29.091",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+40,An Trường,25.54,30256,1185,"30.256",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+41,An Khánh,24.16,33936,1405,"33.936",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+42,Vĩnh Bảo,30.6,45332,1481,"45.332",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+43,Nguyễn Bỉnh Khiêm,26.37,24575,932,"24.575",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+44,Vĩnh Am,27.34,34562,1264,"34.562",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+45,Vĩnh Hải,32.21,37574,1167,"37,574",Chuẩn hóa dấu phân cách hàng nghìn,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+46,Vĩnh Hòa,21.66,28176,1301,"28.176",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+47,Vĩnh Thịnh,21.5,26382,1227,"26.382",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+48,Vĩnh Thuận,23.5,28879,1229,"28.879",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+49,Đặc khu Cát Hải,286.98,71211,248,"71.211",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+50,Đặc khu Bạch Long Vĩ,3.07,686,223,"686",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+51,Thành Đông,12.22,50307,4117,"50.307",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+52,Ái Quốc,17.6,24736,1405,"24.736",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+53,Hải Dương,6.51,51522,7914,"51.522",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+54,Lê Thanh Nghị,8.04,,,"81.00017,02",needs_review,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+55,Việt Hòa,17.02,31001,1821,"31.001",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+56,Nam Đồng,19.67,24900,1266,"24.900",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+57,Tân Hưng,14.18,38794,2736,"38.794",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+58,Thạch Khôi,19.94,34432,1727,"34.432",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+59,Tứ Minh,14.77,30416,2059,"30.416",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+60,Chu Văn An,40.86,56251,1377,"56.251",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+61,Chí Linh,26.79,31983,1194,"31.983",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+62,Trần Hưng Đạo,66.89,35932,537,"35.932",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+63,Nguyễn Trãi,76.28,16098,211,"16.098",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+64,Trần Nhân Tông,39.97,27053,677,"27.053",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+65,Lê Đại Hành,31.62,24638,779,"24.638",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+66,Phú Thái,28.89,46234,1600,"46.234",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+67,Lai Khê,30.07,42875,1426,"42.875",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+68,An Thành,23.66,28785,1217,"28.785",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+69,Kim Thành,33.79,42915,1270,"42.915",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+70,Kinh Môn,11.47,24948,2175,"24.948",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+71,Nguyễn Đại Năng,17.4,29083,1671,"29.083",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+72,Trần Liễu,23.87,26696,1118,"26.696",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+73,Bắc An Phụ,26.1,22780,873,"22.780",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+74,Phạm Sư Mệnh,22.34,24919,1115,"24.919",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+75,Nhị Chiểu,39.28,43799,1115,"43.799",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+76,Nam An Phụ,25.9,27841,1075,"27.841",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+77,Nam Sách,19.75,36758,1861,"36.758",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+78,Thái Tân,20.73,20334,981,"20.334",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+79,Hợp Tiến,17.5,20740,1185,"20.740",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+80,Trần Phú,24.99,35937,1438,"35.937",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+81,An Phú,27.25,35121,1289,"35.121",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+82,Thanh Hà,25.9,36173,1397,"36.173",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+83,Hà Tây,24.41,34187,1401,"34.187",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+84,Hà Bắc,26.29,36429,1386,"36.429",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+85,Hà Nam,27.78,27800,1001,"27.800",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+86,Hà Đông,33.15,33419,1008,"33.419",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+87,Mao Điền,24.37,43333,1778,"43.333",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+88,Cẩm Giang,26.64,64523,2422,"64.523",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+89,Cẩm Giàng,23.43,34025,1452,"34.025",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+90,Tuệ Tĩnh,17.78,27202,1530,"27.202",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+91,Kẻ Sặt,24.67,39554,1603,"39.554",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+92,Bình Giang,26.01,32925,1266,"32.925",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+93,Đường An,25.53,34341,1345,"34.341",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+94,Thượng Hồng,24.01,24584,1024,"24.584",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+95,Tứ Kỳ,30.86,37792,1225,"37.792",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+96,Tân Kỳ,27.76,38172,1375,"38.172",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+97,Đại Sơn,22.99,30161,1312,"30.161",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+98,Chí Minh,33.58,32636,972,"32.636",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+99,Lạc Phượng,24.71,28613,1158,"28.613",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+100,Nguyên Giáp,27.21,28127,1034,"28.127",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+101,Gia Lộc,21.78,46735,2146,"46.735",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+102,Yết Kiêu,21.53,33499,1556,"33.499",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+103,Gia Phúc,31.79,40682,1280,"40.682",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+104,Trường Tân,24.56,31736,1292,"31.736",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+105,Ninh Giang,27.41,39535,1442,"39.535",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+106,Vĩnh Lại,26.15,38963,1490,"38.963",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+107,Khúc Thừa Dụ,28.79,33784,1173,"33.784",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+108,Tân An,24.9,27563,1107,"27.563",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+109,Hồng Châu,29.59,32742,1107,"32.742",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+110,Thanh Miện,23.99,33230,1385,"33.230",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+111,Bắc Thanh Miện,25.27,27227,1077,"27.227",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+112,Hải Hưng,24.84,27314,1100,"27.314",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+113,Nguyễn Lương Bằng,21.78,33838,1554,"33.838",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944
+114,Nam Thanh Miện,23.99,33230,1385,"33.230",,https://dbndhaiphong.gov.vn/van-ban-khac/Thong-tin-hanh-chinh-cua-114-xa--phuong--dac-khu-TP-Hai-Phong-2944

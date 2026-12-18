@@ -1,0 +1,10 @@
+# Nguồn dữ liệu và quyết định chọn
+
+| Lớp | Nguồn ưu tiên | Phân biệt và hành động |
+|---|---|---|
+| Thành phố / cấp xã | [NQ 1669](https://vanban.chinhphu.vn/?docid=213980&pageid=27160), [mã từ QĐ 19](https://vanban.chinhphu.vn/?classid=1&docid=214409&pageid=27160), [bản đồ hành chính](https://sapnhap.bando.com.vn/) | Văn bản là căn cứ đối chiếu. [GeoVN](https://github.com/truongdinh018/GeoVN) là nguồn polygon cộng đồng cho thử nghiệm, không chứng nhận địa giới pháp lý hay tự suy ra quyền đăng công khai. |
+| Dân số | [Bảng CSV cộng đồng](https://github.com/HuyChuong/vietnam-administrative-units), đối chiếu mốc tổng với [NQ 202](https://baochinhphu.vn/nghi-quyet-cua-quoc-hoi-ve-sap-xep-don-vi-hanh-chinh-cap-tinh-102250612191145158.htm) và một số dòng với [báo cáo TP, §152](https://cdn.haiphong.gov.vn/gov-hpg/1/tintuc/2026/5/5.-hprdp-rp_final_vn-clean-639143667707971687.pdf#page=78) | Ghép theo mã, ghi rõ là quy mô dân số sắp xếp 2025. Bản phụ lục đề nghị cung cấp số liệu 31/8/2025 công khai chỉ là biểu mẫu trống, không dùng như nguồn đã có số. |
+| Đường / POI | [OSM](https://www.openstreetmap.org/copyright), [Geofabrik](https://download.geofabrik.de/asia/vietnam/) | Pilot từ bốn vùng nhỏ, giữ OSM ID và attribution. Khi mở rộng, dùng bản tải định ngày và checksum, lọc highway/POI, cắt theo polygon thành phố, giữ ngõ service=alley và lớp đi bộ. Không dùng Overpass công cộng cho truy vấn nặng định kỳ. |
+| Doanh nghiệp | [HEZA](https://heza.gov.vn/), [danh sách doanh nghiệp công khai của Hải Phòng](https://cdn.haiphong.gov.vn/gov-hpg/6326/tintuc/2026/9/1.-gui-so-ban-nganh-de-xuat-cncl-dx.signed639252607610709129.pdf#page=9), đối chiếu với tọa độ OSM khi nhận diện được | Đây là đầu mối tên/địa chỉ, không phải dữ liệu tổng điều tra. Cần kiểm địa chỉ cơ sở, loại bản ghi, nguồn điểm, phạm vi và quyền sử dụng. Giữ riêng hồ sơ chưa có điểm; không công bố dữ liệu cá nhân không cần thiết. |
+
+Xem báo cáo QA và danh mục nguồn chi tiết trong thư mục [data](../data/source-registry.md). Không dùng các nguồn ví dụ làm bằng chứng cho khả năng truy cập tài khoản WeMap.

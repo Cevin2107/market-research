@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Atlas Hải Phòng · Market Research</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./atlas.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="42" height="42" viewBox="0 0 44 44" aria-hidden="true">
+      <rect width="44" height="44" rx="13" fill="#057982"/>
+      <path d="m7 28 8-17 8 17M13 23h8M25 26l5-11 7 14" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M7 32q7-4 15-1t15-1" fill="none" stroke="#93f1da" stroke-width="2.7" stroke-linecap="round"/>
+    </svg>
+    <div><h1>Atlas Hải Phòng</h1><small>Nghiên cứu thị trường</small></div>
+  </div>
+  <div id="lookup">
+    <div class="field"><span data-icon="search"></span>
+      <input id="search" type="text" role="combobox" aria-controls="suggestions" aria-autocomplete="list" aria-expanded="false" autocomplete="off" aria-label="Tìm xã, phường, đặc khu hoặc mã" placeholder="Tìm xã, phường, đặc khu hoặc mã…" disabled>
+      <kbd aria-hidden="true">/</kbd>
+      <button data-act="clear" aria-label="Xóa tìm kiếm" hidden><span data-icon="x"></span></button>
+    </div>
+    <div id="suggestions" role="listbox" hidden></div>
+  </div>
+  <nav aria-label="Tra cứu">
+    <button data-act="layers" aria-controls="layers" aria-expanded="false"><span data-icon="layers"></span>Lớp dữ liệu <b id="active"></b></button>
+    <button data-act="directory" aria-controls="directory" aria-expanded="false"><span data-icon="table"></span>Danh mục</button>
+  </nav>
+  <button data-act="sources" aria-label="Nguồn dữ liệu" class="outline"><span data-icon="database"></span><span>Nguồn dữ liệu</span></button>
+</header>
+<div id="notice" role="status" aria-live="polite" hidden></div>
+<main>
+  <aside id="layers" aria-label="Lớp dữ liệu"></aside>
+  <section id="stage" aria-label="Tra cứu Hải Phòng">
+    <div id="viewport">
+      <div id="map"></div>
+      <canvas id="preview" tabindex="0" aria-label="Bản xem trước GeoJSON Hải Phòng. Dùng ô tìm kiếm để chọn khu vực bằng bàn phím."></canvas>
+      <div id="controls">
+        <button data-act="home" aria-label="Toàn cảnh" title="Toàn cảnh"><span data-icon="home"></span></button>
+        <button data-act="plus" aria-label="Phóng to" title="Phóng to">+</button>
+        <button data-act="minus" aria-label="Thu nhỏ" title="Thu nhỏ">−</button>
+      </div>
+      <button id="legend-toggle" data-act="legend" aria-controls="legend"><span data-icon="layers"></span>Chú giải</button>
+      <div id="legend" hidden></div>
+      <div class="foot"><span id="credit">GeoVN</span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a><span>ODbL 1.0</span></div>
+    </div>
+    <section id="directory" aria-label="Danh mục đơn vị hành chính" hidden></section>
+  </section>
+  <aside id="detail" aria-label="Chi tiết" tabindex="-1" hidden></aside>
+</main>
+<dialog id="sources" aria-label="Nguồn dữ liệu"></dialog>
+<noscript>Vui lòng bật JavaScript để tra cứu dữ liệu.</noscript>
+</body>
+</html>
