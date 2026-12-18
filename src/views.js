@@ -89,9 +89,14 @@ function legend(s) {
 }
 const unit=(v,label,empty='Chưa có dữ liệu')=>Number.isFinite(v)?fmt(v)+' '+label:empty;
 const row=(a,b)=>`<div class="fact"><dt>${a}</dt><dd>${b}</dd></div>`;
-const pointName=f=>esc(f.properties.name || groups[f.properties.category] || 'Chưa có tên');
+const pointName=f=>esc(f.properties.name || (groups[f.properties.category]?groups[f.properties.category]+' · Chưa có tên':'Chưa có tên'));
 const pointType=f=>f.properties.verification?'companies':'poi';
-const evidence=p=>({
+const siteLabels={bank_outlet:'Điểm ngân hàng',retail_outlet:'Điểm bán lẻ',shopping_centre:'Trung tâm thương mại',
+ food_service_outlet:'Điểm ăn uống',branded_hotel:'Khách sạn',private_hospital_site:'Cơ sở y tế',fuel_outlet:'Cửa hàng nhiên liệu',
+ vehicle_showroom:'Điểm bán xe',postal_outlet:'Bưu cục',commercial_site:'Cơ sở thương mại',industrial_site:'Cơ sở sản xuất',
+ business_office:'Văn phòng',named_business_building:'Cơ sở kinh doanh',physical_retail_outlet:'Điểm bán lẻ',logistics_site:'Cơ sở logistics'};
+const evidence=p=>p.expansion_site?
+  (siteLabels[p.site_kind||p.site_type]||'Cơ sở kinh doanh')+(p.review_only?' · Overture · Cần rà soát':' · Ghi nhận trên OSM'):({
   industrial_campus:'Khu nhà xưởng · Overture · Chưa xác minh hoạt động',
   private_clinic:'Phòng khám · OSM · Đã đối chiếu địa chỉ',
   shopping_center_campus:'Trung tâm thương mại · OSM · Điểm đại diện',
@@ -163,7 +168,8 @@ function detail(s) {
       ${p.review_only?row('Ghi công',esc(p.provider)+' · CDLA-Permissive-2.0')+row('Bản dữ liệu',esc(p.dataset_release))+row('ID Overture',esc(p.existing_poi_id||p.overture_id||s.point.id)):p.osm_url?row('Ghi công','© OpenStreetMap contributors · ODbL 1.0'):''}
       ${p.operation_evidence_url?row('Hồ sơ hoạt động',link(p.operation_evidence_url,String(p.operation_evidence_year||'Chưa rõ năm'))):''}
       ${p.second_reference_url?row('Đối chiếu',link(p.second_reference_url,'HEZA 2026')):''}
-      ${p.operator_reference_url?row('Hệ thống',link(p.operator_reference_url,'Điện máy XANH')):''}
+      ${p.operator_reference_url?row('Hệ thống',link(p.operator_reference_url)) :''}
+      ${p.expansion_site&&p.evidence_source_url?row('Tham chiếu',link(p.evidence_source_url)):''}
       ${p.related_poi_id||p.existing_poi_id?row('Liên kết POI','Đã tính ở lớp tiện ích'):''}
       ${p.address_source_url?row('Nguồn địa chỉ',link(p.address_source_url)):''}</dl>
       <button data-act="ward" data-id="${p.ward_code}">Xem khu vực ${icon('arrow')}</button>`+end;
@@ -198,6 +204,8 @@ function sources(s) {
   const linked = s.spec?.companies?.linkedPoi;
   const linkedNote = Number.isSafeInteger(linked) && linked>=0 ?
     'Có '+fmt(linked)+' điểm đã tính ở lớp tiện ích. ' : '';
+  const expanded=s.spec?.companies?.source_ids?.includes('EXPAND17_BUSINESSES');
+  const combined=expanded&&Number.isSafeInteger(linked)?s.spec.companies.count+s.spec.poi.count-linked:null;
   return titleBar('Nguồn dữ liệu')+`<p>Hải Phòng · Địa giới từ 01/07/2025. ${s.local?'Chỉ dùng nội bộ. Dữ liệu được kiểm tra ngày 18/12/2026.':'Tệp mẫu thu ngày 18/12/2026.'}</p>`+
     ids.map(id=>`<div class="source"><strong>${names[id]} · ${meta(s,id)}</strong><small>${esc(s.spec?.[id]?.source_ids.join(' · '))}</small></div>`).join('')+
     (s.coverage?`<p>Có đường tại ${s.coverage.roads} đơn vị, có tiện ích thuộc ${Object.keys(s.spec.poi.categories||{}).length} nhóm đã trích tại ${s.coverage.poi} và có điểm doanh nghiệp mẫu tại ${s.coverage.businesses}. 0 điểm trong bản trích OSM khác với chưa khảo sát doanh nghiệp.</p>`:'')+
@@ -205,7 +213,7 @@ function sources(s) {
     <p>${link('https://github.com/HuyChuong/vietnam-administrative-units/blob/main/data/xa.csv','ChuongKT / Địa Chỉ Việt')} · CC BY 4.0. Lọc mã 31, nối theo mã xã, tính mật độ từ diện tích hành chính. Năm nhóm theo ngũ phân vị cố định của 114 đơn vị năm 2025.</p>
     <p>${link('https://www.openstreetmap.org/copyright','© OpenStreetMap contributors')} · ${link('https://opendatacommons.org/licenses/odbl/1-0/','ODbL 1.0')}. ${s.spec?.roads.file==='wards'?'Geofabrik Việt Nam ngày '+date(s,'roads')+'. Tổng đếm theo way OSM duy nhất. Đường được tải theo đơn vị đã chọn, một way có thể đi qua nhiều đơn vị. OSM có thể bỏ sót đường và tiện ích.':'Bốn cửa sổ truy vấn, không xác nhận phạm vi khảo sát.'}</p>
     ${s.spec?.poi.review?'<p>Overture Maps Foundation · Meta và Microsoft · 2026-12-16.0 · <a href="./CDLA-Permissive-2.0.txt" target="_blank">CDLA-Permissive-2.0</a>. Mẫu cần rà soát, không dùng xếp hạng. Điểm cơ sở không xác nhận pháp nhân.</p>':''}
-    <p>${fmt(s.spec?.companies.count)} điểm cơ sở trong mẫu. ${linkedNote}${s.spec?.companies.review?'Ba cửa hàng Điện máy XANH cùng một hệ thống.':''} Điểm cơ sở chưa xác minh thực địa hoặc trạng thái hoạt động. Không dùng để xếp hạng.${s.local?' Nguồn bổ sung gồm tài liệu địa phương, đơn vị vận hành và '+link('https://www.gem.wiki/','Global Energy Monitor')+' (CC BY-NC-SA).':''}</p>
+    <p>${fmt(s.spec?.companies.count)} điểm cơ sở trong mẫu. ${linkedNote}${expanded?'Tổng hai lớp sau khi trừ liên kết đã biết là '+fmt(combined)+' địa điểm. Nhiều điểm bán có thể thuộc cùng một hệ thống. Mẫu gồm cả điểm có tên thương hiệu trên bản đồ.':s.spec?.companies.review?'Ba cửa hàng Điện máy XANH cùng một hệ thống.':''} Điểm cơ sở chưa xác minh thực địa hoặc trạng thái hoạt động. Không dùng để xếp hạng.${s.local?' Nguồn bổ sung gồm tài liệu địa phương, đơn vị vận hành và '+link('https://www.gem.wiki/','Global Energy Monitor')+' (CC BY-NC-SA).':''}</p>
     <p><a target="_blank" href="./data-quality-report.md">Báo cáo kiểm định ↗</a> · <a target="_blank" href="./source-registry.md">Sổ nguồn và giấy phép ↗</a></p>`;
 }
 

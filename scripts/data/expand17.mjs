@@ -32,6 +32,9 @@ for(const {path,layer,license,sha256} of config){
  for(const f of additions){
   const p=f.properties,xy=f.geometry.coordinates;
   const hold=(reason,other)=>{held.push({path,id:f.id,reason,other});stats[reason]=(stats[reason]||0)+1};
+  if(f.id==='node/4753075221'){hold('possible_shared_campus','way/771902071');continue;}
+  if(!business&&p.verification){p.poi_evidence=p.verification;delete p.verification;}
+  if(business&&p.osm_tags)delete p.osm_tags;
   if(target.some(g=>g.id===f.id)){hold('duplicate_id');continue;}
   assert(f.type==='Feature'&&typeof f.id==='string'&&p.source&&p.source_license===license);
   assert(f.geometry.type==='Point'&&xy.length===2&&xy.every(Number.isFinite));
@@ -41,7 +44,7 @@ for(const {path,layer,license,sha256} of config){
   else assert(/^https:\/\/www\.openstreetmap\.org\/(node|way|relation)\/\d+$/.test(p.osm_url));
   if(business)assert(p.name&&p.verification&&p.operating_status==='unknown');
   else assert(groups[p.category]&&!p.verification,p.category);
-  const match=target.find(g=>near(f,g)<0.5||(name(f)&&name(f)===name(g)&&near(f,g)<(business?180:100)));
+  const match=target.find(g=>near(f,g)<0.5||(near(f,g)<15&&p.category&&g.properties.category===p.category)||(name(f)&&name(f)===name(g)&&near(f,g)<(business?180:100)));
   if(match){hold('same_location_or_near_name',match.id);continue;}
   const ref=link(f);
   if(ref){
@@ -54,7 +57,7 @@ for(const {path,layer,license,sha256} of config){
    const dup=(business?pois:sites).find(g=>g.id===f.id||near(g,f)<1||(name(f)&&name(g)===name(f)&&near(g,f)<150));
    if(dup){hold('possible_cross_layer_overlap',dup.id);continue;}
   }
-  if(business)Object.assign(p,{coverage:'sample',exclude_from_distinct_legal_entity_count:true,position_accuracy_m:null});
+  if(business)Object.assign(p,{expansion_site:true,coverage:'sample',exclude_from_distinct_legal_entity_count:true,position_accuracy_m:null});
   target.push(f);output.push(f);batch.accepted++;
  }
 }

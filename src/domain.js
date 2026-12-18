@@ -16,7 +16,55 @@ export const groups = {bank:'Ngân hàng', hotel:'Khách sạn', restaurant:'Nh�
   fitness_centre:'Phòng tập',florist:'Cửa hàng hoa',hostel:'Nhà trọ',hardware:'Vật liệu và dụng cụ',books:'Nhà sách',bakery:'Tiệm bánh',
   sports:'Đồ thể thao',beauty:'Làm đẹp',optician:'Kính mắt',seafood:'Hải sản',garden:'Vườn',greengrocer:'Rau quả',guest_house:'Nhà nghỉ',
   variety_store:'Tạp hóa',viewpoint:'Điểm ngắm cảnh',food_court:'Khu ẩm thực',arts_crafts_and_hobby_store:'Mỹ nghệ',food_and_beverage_store:'Thực phẩm và đồ uống',
-  buddhist_place_of_worship:'Chùa',historic_site:'Di tích',manufacturer:'Sản xuất',shopping:'Mua sắm'};
+  buddhist_place_of_worship:'Chùa',historic_site:'Di tích',manufacturer:'Sản xuất',shopping:'Mua sắm',
+  place_of_worship:"Công trình tín ngưỡng, tôn giáo",
+  cinema:"Rạp chiếu phim",
+  theatre:"Nhà hát, sân khấu",
+  bar:"Quán bar",
+  pub:"Quán bia, pub",
+  ice_cream:"Tiệm kem",
+  toilets:"Nhà vệ sinh",
+  charging_station:"Trạm sạc",
+  motorcycle_parking:"Bãi đỗ xe máy",
+  fountain:"Đài phun nước",
+  drinking_water:"Điểm nước uống",
+  language_school:"Trung tâm ngoại ngữ",
+  events_venue:"Địa điểm sự kiện",
+  exhibition_centre:"Trung tâm triển lãm",
+  conference_centre:"Trung tâm hội nghị",
+  car_wash:"Rửa xe",
+  bicycle_parking:"Bãi đỗ xe đạp",
+  travel_agency:"Dịch vụ lữ hành",
+  laundry:"Giặt là",
+  computer:"Máy tính",
+  jewelry:"Trang sức",
+  toys:"Đồ chơi",
+  cosmetics:"Mỹ phẩm",
+  gift:"Quà tặng",
+  motorcycle:"Xe máy",
+  motorcycle_repair:"Sửa xe máy",
+  copyshop:"In, sao chụp",
+  tyres:"Lốp xe",
+  confectionery:"Bánh kẹo",
+  kiosk:"Ki-ốt",
+  houseware:"Đồ gia dụng",
+  baby_goods:"Đồ dùng trẻ em",
+  bicycle:"Xe đạp",
+  shoes:"Giày dép",
+  dairy:"Sản phẩm sữa",
+  beverages:"Đồ uống",
+  grocery:"Thực phẩm, tạp hóa",
+  general:"Cửa hàng tổng hợp",
+  appliance:"Thiết bị gia dụng",
+  coffee:"Cửa hàng cà phê",
+  gallery:"Phòng trưng bày",
+  picnic_site:"Điểm dã ngoại",
+  pitch:"Sân thể thao",
+  sports_hall:"Nhà thi đấu",
+  golf_course:"Sân golf",
+  fitness_station:"Điểm tập thể dục",
+  monument:"Tượng đài",
+  memorial:"Công trình tưởng niệm"};
 export const ramp = ['#DEEBF7','#C6DBEF','#9ECAE1','#4292C6','#084594'];
 export const thresholds = {population:[27227,32925,37792,47168],density_km2:[1077.44,1265.89,1425.84,1884.04]};
 export const fmt = n => Number.isFinite(n) ? n.toLocaleString('vi-VN',{maximumFractionDigits:2}) : 'Chưa có dữ liệu';
@@ -62,6 +110,7 @@ export function countLabel(result) {
     : fmt(result.matches.length)+' / '+fmt(result.total)+' điểm trong mẫu';
 }
 export function verification(p) {
+  if(p.unnamed)return 'OSM chỉ ghi loại tiện ích, chưa có tên. Vị trí gần đúng, chưa xác minh thực địa.';
   if(p.review_only&&!p.verification)return 'Mẫu Overture cần rà soát. Chưa xác minh thực địa hoặc tình trạng hoạt động.';
   if(p.position_note)return p.position_note;
   if (p.verification==='address_corroborated') return 'Địa chỉ đã đối chiếu · tọa độ đại diện';

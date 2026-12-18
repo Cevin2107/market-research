@@ -11,7 +11,7 @@
   },
   "population-haiphong-source.csv": {
     "original_sha256": "33f8810314511fd0996a569fd3a21c1cbdc668dcbebdec63c038f188cce1e618",
-    "snapshot_sha256": "b574de03e129201c0da9343b4e99d317d22ac3afcbacf1eb0c61fb8ba5830d1c",
+    "snapshot_sha256": "fd68f22aebc08fa2a76e208942ee2715123ca3b37dc0a79ae78477b8d2f81285",
     "records": 114
   },
   "osm-an-phong.osm": {
