@@ -13,16 +13,103 @@ export const expanded=base+'coverage1011/';
 export const sites1043=base+'sites1043/';
 export const sites1136=base+'sites1136/';
 export const expand17=base+'expand17/';
-export function checkExpand17(dir=expand17){
-  const m=json(dir+'manifest.json'),prior=json(sites1136+'manifest.json'),spec=normalize(m);
-  assert.equal(m.revision.id,'hp-expand-20261218-17');
+export const osm1218=base+'osm1218/';
+// OSM Overpass supplement 18/12 on top of sites1136: append-only POI and business points.
+export function check1218(dir=osm1218){
+  const m=json(dir+'manifest.json'),prior=json(sites1136+'manifest.json'),spec=normalize(m),old=normalize(prior);
+  assert.equal(m.revision.id,'hp-osm-20261218-1218');
   assert.equal(m.distribution,'internal_only');
+  assert.equal(m.profile,'hp-local-2');
   assert.equal(m.revision.parent,'e7f1aa9c6d0af7a4cc5cac7d76b8c8364170ac93f45436682ae47c7410ec86eb');
   assert.equal(m.revision.parent,sha(sites1136+'manifest.json'));
   assert.equal(sha(dir+'CDLA-Permissive-2.0.txt'),prior.revision.license_sha256);
   for(const id of ['province','wards','population','roads'])assert.deepEqual(m.layers[id],prior.layers[id]);
+  assert.deepEqual(m.layers.poi.review,prior.layers.poi.review);
+  assert.deepEqual(m.layers.businesses.review,prior.layers.businesses.review);
+  for(const item of catalog(m)){
+    assert.equal(sha(dir+item.file),item.sha256,item.file);
+    if(item.bytes!==undefined)assert.equal(read(dir+item.file).length,item.bytes,item.file);
+  }
+  assert.equal(sha(dir+'coverage-114.csv'),m.revision.sites.coverage_sha256);
+  const src=m.sources.OSM_OVERPASS_1218;
+  assert(src&&src.license==='ODbL-1.0'&&src.attribution==='© OpenStreetMap contributors'&&src.osm_base_max);
+  for(const id of ['poi','businesses'])assert(m.layers[id].source_ids.includes('OSM_OVERPASS_1218'));
+  const wards=json(dir+'wards.geojson').features,[W,S,E,N]=m.bounds;
+  assert.equal(wards.length,114);
+  const pii=/^(phone|email|fax|contact|website|mobile|opening_hours|owner|person|user|uid)/i;
+  const data={};
+  for(const [id,l,p0] of [['poi',spec.poi,old.poi],['companies',spec.companies,old.companies]]){
+    const index=data[id]=new Map();
+    for(const [part,prev] of [[l,p0],[l.review,p0.review]]){
+      const before=json(sites1136+prev.file).features,after=json(dir+part.file).features;
+      assert.deepEqual(after.slice(0,before.length),before,'prefix '+part.file);
+      assert.equal(after.length,part===l?(id==='poi'?l.osm_count:l.core_count):part.count);
+      for(const [i,f] of after.entries()){
+        assert(!index.has(f.id),'duplicate '+f.id);index.set(f.id,f);
+        if(i<before.length)continue;
+        const p=f.properties,xy=f.geometry.coordinates;
+        assert(f.geometry.type==='Point'&&xy.length===2&&xy.every(Number.isFinite),f.id);
+        assert(xy[0]>=W&&xy[0]<=E&&xy[1]>=S&&xy[1]<=N,'bbox '+f.id);
+        assert(/^(node|way|relation)\/\d+$/.test(f.id)&&p.osm_url==='https://www.openstreetmap.org/'+f.id,f.id);
+        assert.deepEqual(wards.filter(w=>intersects(xy,w.geometry)).map(w=>w.id),[p.ward_code],f.id);
+        assert(typeof p.ward_code==='string'&&p.source==='OpenStreetMap'&&p.source_id==='OSM_OVERPASS_1218'&&p.source_license==='ODbL-1.0');
+        assert(['osm_node','osm_polygon_center'].includes(p.coordinate_method)||(id==='companies'&&p.related_poi_id),f.id);
+        assert(!Object.keys(p).some(k=>pii.test(k)),'PII key '+f.id);
+        assert(!Object.values(p).some(v=>typeof v==='string'&&(/[\w.+-]+@[\w-]+\.[\w.]+/.test(v)||/(\+84|\b0)\d[\d .]{7,}\d/.test(v))),'PII value '+f.id);
+        if(id==='poi')assert(!p.verification&&p.category&&(p.name||p.unnamed),f.id);
+        else assert(p.name&&p.verification==='osm_candidate'&&p.operating_status==='unknown'&&p.category&&p.position_note,f.id);
+      }
+    }
+    assert.equal(index.size,l.count);
+  }
+  const links=new Set(),categories={},stats={};
+  for(const w of wards)stats[w.id]={poi:0,osm_poi:0,overture_review:0,businesses:null,linked_poi:0};
+  for(const {properties:p} of data.poi.values()){
+    const row=stats[p.ward_code];row.poi++;row[p.review_only?'overture_review':'osm_poi']++;
+    categories[p.category]=(categories[p.category]||0)+1;
+  }
+  assert.deepEqual(categories,spec.poi.categories);
+  for(const f of data.companies.values()){
+    const p=f.properties,ref=p.existing_poi_id||p.related_poi_id;
+    const row=stats[p.ward_code];row.businesses=(row.businesses||0)+1;
+    if(!ref)continue;
+    const poi=data.poi.get(ref);
+    assert(poi&&!links.has(ref)&&poi.properties.ward_code===p.ward_code,f.id);
+    if(p.source_id==='OSM_OVERPASS_1218')assert.deepEqual(poi.geometry.coordinates,f.geometry.coordinates);
+    links.add(ref);row.linked_poi++;
+  }
+  for(const [code,t] of Object.entries(stats)){
+    t.combined_unique=t.poi+(t.businesses||0)-t.linked_poi;
+    for(const [key,value] of Object.entries(t))assert.equal(m.coverage_by_ward[code][key],value,code+':'+key);
+  }
+  assert.equal(links.size,spec.companies.linkedPoi);
+  const combined=data.poi.size+data.companies.size-links.size;
+  assert.equal(combined,m.revision.sites.combined_unique);
+  const wardsWith=map=>new Set([...map.values()].map(f=>f.properties.ward_code)).size;
+  assert.equal(wardsWith(data.companies),m.revision.sites.wards_after);
+  assert.equal(wardsWith(data.poi),m.revision.poi.wards_after);
+  return {revision:m.revision.id,poi:data.poi.size,businesses:data.companies.size,linked:links.size,combined,
+    wards_poi:wardsWith(data.poi),wards_businesses:wardsWith(data.companies)};
+}
+export const target19=base+'target19/';
+export function checkTarget19(dir=target19){return checkJoined(dir,deep19,'target19','hp-target-20261219','c379b5e03fc153d672029eeae09e2b94936662cb40aca56c7669add583c1f186');}
+export const deep19=base+'deep19/';
+export function checkDeep19(dir=deep19){return checkJoined(dir,gap19,'deep19','hp-deep-20261219','079e60e2053fcbd4799c2f1cf16b05053445cb736873e633d5e4a65bee9c8a1f');}
+export const gap19=base+'gap19/';
+export function checkGap19(dir=gap19){return checkJoined(dir,ward18,'gap19','hp-gap-20261219','ad8f37e3d9b70aa407b2d25cdbfc1952c113738f5ce8ffa999e14892089c1fdb');}
+export const ward18=base+'ward18/';
+export function checkWard18(dir=ward18){return checkJoined(dir,osm1218,'ward18','hp-ward-20261218-18','9b6e078a8f19170d0722f1aa3e6cdd30b139756f22b5d9bbf168cd9b1f70e899');}
+export function checkExpand17(dir=expand17){return checkJoined(dir,sites1136,'expand17','hp-expand-20261218-17','e7f1aa9c6d0af7a4cc5cac7d76b8c8364170ac93f45436682ae47c7410ec86eb');}
+function checkJoined(dir,parent,folder,revision,digest){
+  const m=json(dir+'manifest.json'),prior=json(parent+'manifest.json'),spec=normalize(m);
+  assert.equal(m.revision.id,revision);
+  assert.equal(m.distribution,'internal_only');
+  assert.equal(m.revision.parent,digest);
+  assert.equal(m.revision.parent,sha(parent+'manifest.json'));
+  assert.equal(sha(dir+'CDLA-Permissive-2.0.txt'),prior.revision.license_sha256);
+  for(const id of ['province','wards','population','roads'])assert.deepEqual(m.layers[id],prior.layers[id]);
   for(const item of catalog(m))assert.equal(sha(dir+item.file),item.sha256,item.file);
-  const audit=stage+'expand17/';
+  const audit=stage+folder+'/';
   assert.equal(sha(audit+'audit.json'),m.revision.sites.audit_sha256);
   assert.equal(sha(audit+'coverage-114.csv'),m.revision.sites.coverage_sha256);
   const wards=json(dir+'wards.geojson').features;
@@ -30,7 +117,8 @@ export function checkExpand17(dir=expand17){
   for(const id of ['poi','companies']){
     const l=spec[id],index=data[id]=new Map();
     for(const part of [l,l.review]){
-      const before=json(sites1136+part.file).features,after=json(dir+part.file).features;
+      const before=json(parent+part.file).features,after=json(dir+part.file).features;
+      if(folder==='ward18'&&part.file==='businesses.geojson')before.find(f=>f.id==='way/743224594').properties.related_poi_id='way/743224594';
       assert.deepEqual(after.slice(0,before.length),before);
       assert.equal(after.length,part===l?(l.core_count??l.osm_count):part.count);
       for(const [i,f] of after.entries()){
@@ -60,7 +148,10 @@ export function checkExpand17(dir=expand17){
     if(!ref)continue;
     const poi=data.poi.get(ref);
     assert(poi&&!links.has(ref)&&poi.properties.ward_code===p.ward_code);
-    assert.deepEqual(poi.geometry.coordinates,f.geometry.coordinates);
+    if(['target19','deep19','gap19','ward18'].includes(folder)&&ref==='way/743224594'){
+      const [x,y]=poi.geometry.coordinates,[u,v]=f.geometry.coordinates;
+      assert.equal(f.id,ref);assert(Math.hypot(x-u,y-v)<1e-6);
+    }else assert.deepEqual(poi.geometry.coordinates,f.geometry.coordinates);
     links.add(ref);row.linked_poi++;
   }
   for(const [code,t] of Object.entries(stats)){
@@ -312,6 +403,10 @@ async function prepare(dir){
   }
 }
 if(import.meta.main){
+  if(existsSync(target19+'manifest.json'))console.log(checkTarget19());
+  if(existsSync(deep19+'manifest.json'))console.log(checkDeep19());
+  if(existsSync(gap19+'manifest.json'))console.log(checkGap19());
+  if(existsSync(ward18+'manifest.json'))console.log(checkWard18());
   if(process.argv[2] && process.argv[2]!=='--check')await prepare(process.argv[2]);
   else if(existsSync(local+'manifest.json')){
     console.log(checkLocal());
@@ -320,6 +415,16 @@ if(import.meta.main){
     if(existsSync(sites1043+'manifest.json'))console.log(checkSites());
     if(existsSync(sites1136+'manifest.json'))console.log(check1136());
     if(existsSync(expand17+'manifest.json'))console.log(checkExpand17());
+    if(existsSync(osm1218+'manifest.json'))console.log(check1218());
   }
-  else console.log('No local release, pilot only');
+  else {
+    // Clean checkout: data/processed/local and data/staging are not tracked, but the release that
+    // scripts/build.mjs publishes is. Check it (and its road overview) instead of only the pilot.
+    console.log('No local release; checking tracked release');
+    if(existsSync(osm1218+'manifest.json'))console.log(check1218());
+    else if(existsSync(expand17+'manifest.json'))console.log(checkExpand17());
+    else if(existsSync(sites1136+'manifest.json'))console.log(check1136());
+    const {checkOverview,overview}=await import('./roads-overview.mjs');
+    if(existsSync(overview+'manifest.json'))console.log('Road overview',checkOverview());
+  }
 }

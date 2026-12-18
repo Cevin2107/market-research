@@ -4,7 +4,7 @@ export const names = {
 };
 export const ids = Object.keys(names);
 export const pointIds = ['poi','companies'];
-export const groups = {bank:'Ngân hàng', hotel:'Khách sạn', restaurant:'Nhà hàng', school:'Trường học',
+export const groups = {track:'Đường chạy',pier:'Cầu tàu',bank:'Ngân hàng', hotel:'Khách sạn', restaurant:'Nhà hàng', school:'Trường học',
   cafe:'Quán cà phê', convenience:'Cửa hàng tiện lợi', attraction:'Điểm tham quan', pharmacy:'Nhà thuốc',
   supermarket:'Siêu thị', hospital:'Bệnh viện', marketplace:'Chợ', mall:'Trung tâm thương mại',
   clinic:'Phòng khám',museum:'Bảo tàng',kindergarten:'Mầm non',college:'Đào tạo và bồi dưỡng',university:'Đại học',dentist:'Nha khoa',
@@ -64,7 +64,43 @@ export const groups = {bank:'Ngân hàng', hotel:'Khách sạn', restaurant:'Nh�
   golf_course:"Sân golf",
   fitness_station:"Điểm tập thể dục",
   monument:"Tượng đài",
-  memorial:"Công trình tưởng niệm"};
+  memorial:"Công trình tưởng niệm",
+  // Bổ sung OSM Overpass 18/12 (hp-osm-20261218-1218): nhóm tiện ích mới.
+  arts_centre:"Trung tâm văn hóa nghệ thuật",
+  car_parts:"Phụ tùng ô tô",
+  butcher:"Hàng thịt",
+  tailor:"May đo",
+  fabric:"Vải, sợi",
+  gas:"Gas, khí đốt",
+  agrarian:"Vật tư nông nghiệp",
+  pawnbroker:"Cầm đồ",
+  lottery:"Xổ số",
+  photo:"Ảnh, in ảnh",
+  funeral:"Dịch vụ tang lễ",
+  wholesale:"Bán buôn",
+  other_shop:"Cửa hàng khác",
+  resort:"Khu nghỉ dưỡng",
+  theme_park:"Khu vui chơi",
+  zoo:"Vườn thú",
+  water_park:"Công viên nước",
+  swimming_pool:"Bể bơi",
+  healthcare:"Cơ sở y tế khác",
+  // Loại điểm cơ sở doanh nghiệp (lớp Doanh nghiệp, không hiện trong bộ lọc tiện ích).
+  business_office:"Văn phòng doanh nghiệp",
+  business_workspace:"Cơ sở làm việc",
+  insurance_office:"Văn phòng bảo hiểm",
+  estate_agent:"Môi giới bất động sản",
+  logistics:"Kho vận, logistics",
+  professional_service:"Dịch vụ chuyên môn",
+  it_office:"Công nghệ thông tin",
+  telecom_office:"Viễn thông",
+  finance_office:"Tài chính",
+  construction_company:"Xây dựng",
+  craft_workshop:"Cơ sở thủ công, sửa chữa",
+  industrial_works:"Nhà máy, xưởng sản xuất",
+  industrial_site:"Cơ sở công nghiệp",
+  industrial_zone:"Khu, cụm công nghiệp",
+  port_shipyard:"Cảng, nhà máy đóng tàu"};
 export const ramp = ['#DEEBF7','#C6DBEF','#9ECAE1','#4292C6','#084594'];
 export const thresholds = {population:[27227,32925,37792,47168],density_km2:[1077.44,1265.89,1425.84,1884.04]};
 export const fmt = n => Number.isFinite(n) ? n.toLocaleString('vi-VN',{maximumFractionDigits:2}) : 'Chưa có dữ liệu';
@@ -168,6 +204,16 @@ async function readCollection(spec,signal) {
   if (fc.type!=='FeatureCollection' || !Array.isArray(fc.features))throw Error('collection');
   return fc;
 }
+// City-wide main-road overview (optional companion of a ward-sharded release).
+export async function loadRoadOverview(revision,signal) {
+  const o=await (await request('./data/roads-overview.json',signal)).json();
+  if(o.profile!=='hp-roads-overview-1'||o.file!=='roads-main.geojson'||!digest(o.sha256)||!validCount(o.count)||
+     !Number.isSafeInteger(o.bytes)||(revision&&o.parent?.revision!==revision))throw Error('overview');
+  const fc=await readCollection(o,signal);
+  if(fc.features.length!==o.count||fc.features.some(f=>f.type!=='Feature'||
+     !['LineString','MultiLineString'].includes(f.geometry?.type)||!/^\d{5}$/.test(f.properties?.ward_code)))throw Error('overview');
+  return {...fc,overview:o};
+}
 export async function loadLayer(id,spec,code,signal) {
   const regional=id==='roads' && spec.file==='wards';
   const entry=regional?spec.by_ward[code]:spec;
@@ -259,16 +305,29 @@ export const administrativeInk=Object.freeze({
   city:Object.freeze({color:'#173D5D',width:2.4}),
   ward:Object.freeze({color:'#64748B',width:1})
 });
+// The city outline is drawn from the wards' own outer edges once wards are loaded: province.geojson
+// and wards.geojson are not one consistent boundary set (offsets up to ~1.4 km on the coast, Cát Hải
+// islands outside the city ring), so mixing them produced double lines and lines across wards.
+// province.geojson is only the fallback while wards are unavailable.
+const cityFromWards=new WeakMap();
 export function administrativeStrokes(layers,visible){
   let city,wards;
-  if(layers.province){
+  if(layers.wards){
+    wards=wardLinework(layers.wards);
+    city=cityFromWards.get(wards);
+    if(!city){
+      const outer=wards.features.find(f=>f.properties.kind==='exterior');
+      city=featureCollection([lineFeature('city',outer?outer.geometry.coordinates:[])]);
+      cityFromWards.set(wards,city);
+    }
+  }
+  else if(layers.province){
     city=cityLineCache.get(layers.province);
     if(!city){
       city=featureCollection([lineFeature('city',layers.province.features.flatMap(boundaryRings))]);
       cityLineCache.set(layers.province,city);
     }
   }
-  if(layers.wards)wards=wardLinework(layers.wards);
   const showCity=!!(visible.province&&city?.features[0].geometry.coordinates.length);
   const showShared=!!(visible.wards&&wards);
   // If city geometry is delayed or unavailable, do not accidentally hide ward exteriors.

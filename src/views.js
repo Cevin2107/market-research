@@ -16,9 +16,9 @@ function date(s,id){
 const close = `<button data-act="close" class="close" aria-label="Đóng">${icon('x')}</button>`;
 const collapse='<button data-act="collapse" aria-expanded="true" aria-label="Thu gọn">'+icon('right')+'</button>';
 const titleBar = (title,extra='')=>`<div class="bar"><h2>${title}</h2>${extra}${collapse}${close}</div>`;
-function notice(status,stage) {
+function notice(status,stage,keyIssue) {
   if(status==='ready')return '';
-  if(status==='ready-local')return '<span>WeMap SDK cục bộ · Không có nền live</span>';
+  if(status==='ready-local')return '<span>WeMap SDK · Nền trơn · '+(keyIssue==='config-error'?'Không đọc được cấu hình WeMap':'Chưa cấu hình khóa WeMap')+'</span>';
   const message={
     checking:'Đang kiểm tra cấu hình WeMap · Xem trước GeoJSON',
     loading:stage==='retry'?'Đang kết nối lại WeMap · Xem trước GeoJSON':'Đang kết nối WeMap · Xem trước GeoJSON',
@@ -42,7 +42,9 @@ const meta = (s,id)=>{
 };
 function roadButton(s) {
   if (s.spec?.roads.file==='wards'){
-    if(!s.ward)return '<small>Chọn xã, phường hoặc đặc khu để tải đường trong khu vực.</small>';
+    const city=s.data.roadsMain?'<small>'+fmt(s.data.roadsMain.features.length)+' đoạn đường chính toàn thành phố.</small>':
+      s.overviewError?'<small>Không tải được đường chính toàn thành phố.</small>':'';
+    if(!s.ward)return city+'<small>Chọn xã, phường hoặc đặc khu để xem đường nhánh, ngõ và ngách.</small>';
     if(s.pending.roads)return '<small role="status">Đang tải đường trong khu vực…</small>';
     if(s.errors.roads)return '<button data-act="retry" data-id="roads">Thử tải lại đường</button>';
     if(!s.data.roads?.features.length)return '<small>0 đoạn đường trong bản trích OSM tại đây.</small>';
@@ -83,7 +85,7 @@ function legend(s) {
   return ids.filter(id=>s.visible[id] && s.data[id] && !s.errors[id]).map(id=>{
     if(id==='population')return `<h3>${isPop?'Người':'Người/km²'} · 2025</h3>`+ramp.map((color,i)=>
       `<div class="key"><i style="background:${color}"></i>${i===0?'Dưới '+breaks[0]:i===4?'Từ '+breaks[3]:breaks[i-1]+' đến < '+breaks[i]}</div>`).join('')+line('unknown','Chưa có dữ liệu');
-    if(id==='roads')return line('roads','Đường chính')+line('minor','Đường nhánh, ngõ')+(s.status==='ready'?'<small>Đường nền WeMap vẫn có thể hiện khi tắt lớp.</small>':'');
+    if(id==='roads')return line('roads','Đường chính')+line('minor','Đường nhánh')+line('alley','Ngõ, ngách, lối đi (hiện khi phóng to)')+(s.status==='ready'?'<small>Đường nền WeMap vẫn có thể hiện khi tắt lớp.</small>':'');
     return line(id,names[id]);
   }).join('') || '<small>Chưa có lớp hiển thị.</small>';
 }
@@ -91,7 +93,7 @@ const unit=(v,label,empty='Chưa có dữ liệu')=>Number.isFinite(v)?fmt(v)+' 
 const row=(a,b)=>`<div class="fact"><dt>${a}</dt><dd>${b}</dd></div>`;
 const pointName=f=>esc(f.properties.name || (groups[f.properties.category]?groups[f.properties.category]+' · Chưa có tên':'Chưa có tên'));
 const pointType=f=>f.properties.verification?'companies':'poi';
-const siteLabels={bank_outlet:'Điểm ngân hàng',retail_outlet:'Điểm bán lẻ',shopping_centre:'Trung tâm thương mại',
+const siteLabels={bank_branch:'Điểm ngân hàng',bank_outlet:'Điểm ngân hàng',retail_outlet:'Điểm bán lẻ',shopping_centre:'Trung tâm thương mại',
  food_service_outlet:'Điểm ăn uống',branded_hotel:'Khách sạn',private_hospital_site:'Cơ sở y tế',fuel_outlet:'Cửa hàng nhiên liệu',
  vehicle_showroom:'Điểm bán xe',postal_outlet:'Bưu cục',commercial_site:'Cơ sở thương mại',industrial_site:'Cơ sở sản xuất',
  business_office:'Văn phòng',named_business_building:'Cơ sở kinh doanh',physical_retail_outlet:'Điểm bán lẻ',logistics_site:'Cơ sở logistics'};
@@ -119,6 +121,12 @@ function pager(act,first,total) {
     ${first+1}–${Math.min(total,first+25)} / ${fmt(total)}
     <button data-act="${act}" data-id="1" aria-label="Trang sau" ${first+25>=total?'disabled':''}>${icon('right')}</button></div>`;
 }
+// Vietnamese labels for OSM highway classes; the raw tag stays visible for traceability.
+const roadClass={motorway:'Cao tốc',motorway_link:'Nhánh nối cao tốc',trunk:'Quốc lộ, trục chính',trunk_link:'Nhánh nối trục chính',
+  primary:'Đường cấp 1',primary_link:'Nhánh nối cấp 1',secondary:'Đường cấp 2',secondary_link:'Nhánh nối cấp 2',
+  tertiary:'Đường cấp 3',tertiary_link:'Nhánh nối cấp 3',unclassified:'Đường chưa phân cấp',residential:'Đường khu dân cư',
+  living_street:'Phố đi bộ chung',service:'Đường nội bộ, dịch vụ',pedestrian:'Phố đi bộ',footway:'Lối đi bộ',path:'Lối mòn',
+  steps:'Bậc thang',track:'Đường đất',cycleway:'Đường xe đạp'};
 function roadList(s) {
   const kind=s.roadKind || '', regional=s.spec?.roads.file==='wards';
   const rows=(s.data.roads?.features || []).filter(({properties:p})=>{
@@ -134,11 +142,11 @@ function roadList(s) {
       <option value="">Tất cả đoạn đường</option>
       ${regional?`<option value="allAlleys" ${kind==='allAlleys'?'selected':''}>Ngõ theo tên hoặc nhãn</option>
       <option value="alleyName" ${kind==='alleyName'?'selected':''}>Có tên ngõ, ngách hoặc hẻm</option>`:''}
-      <option value="alley" ${kind==='alley'?'selected':''}>Có nhãn ngõ (service=alley)</option>
+      <option value="alley" ${kind==='alley'?'selected':''}>OSM ghi nhãn ngõ</option>
       <option value="named" ${kind==='named'?'selected':''}>Có tên đường</option>
     </select>`+pager('more-roads',first,rows.length)+
     rows.slice(first,first+25).map(({properties:p,id})=>`<div class="source">${esc(p.name || 'Chưa có tên trong nguồn')}
-      <small>${p.is_tagged_alley?'Ngõ · service=alley':p.is_named_alley?'Ngõ theo tên':esc(p.highway)} · ${link(p.osm_url,id)}</small></div>`).join('');
+      <small>${p.is_tagged_alley?'Ngõ (OSM ghi nhãn ngõ)':p.is_named_alley?'Ngõ theo tên':esc(roadClass[p.highway]||'Loại khác')} · OSM ${esc(p.highway)} · ${link(p.osm_url,'Xem trên OSM')}</small></div>`).join('');
 }
 function pointList(s){
   const result=points(s.data,s.list,s.filters,s.ward?.id);
@@ -200,14 +208,22 @@ function directory(s) {
     <div class="pager"><small>GeoVN · Địa Chỉ Việt</small><button data-act="back" aria-label="Trang trước" ${first?'':'disabled'}>${icon('prev')}</button>
     ${list.length?first+1+'–'+Math.min(first+15,list.length)+' / '+list.length:'—'}<button data-act="next" aria-label="Trang sau" ${first+15>=list.length?'disabled':''}>${icon('right')}</button></div>`;
 }
+// Readable names for manifest source ids; the id stays in the tooltip for traceability.
+const sourceNames={ADMIN_GEOVN:'GeoVN (ranh giới cộng đồng)',LEGAL_202:'Nghị quyết 202/2025/QH15',LEGAL_1669:'Nghị quyết 1669/NQ-UBTVQH15',
+  LEGAL_19:'Quyết định 19/2025/QĐ-TTg',POP_DCV:'Địa Chỉ Việt (CC BY 4.0)',OSM_FULL:'OpenStreetMap · Geofabrik',OSM_PILOT:'OpenStreetMap (khung mẫu)',
+  OVERTURE:'Overture Maps (CDLA-Permissive-2.0)',HP_HONG_PHAT:'Cổng thông tin Hải Phòng (đối chiếu địa chỉ)',SITES:'Hồ sơ công bố khu đất, cảng',
+  HP_ENV:'Thông báo quan trắc môi trường Hải Phòng',GEM:'Global Energy Monitor (CC BY-NC-SA)',HP_INDUSTRY:'Danh sách doanh nghiệp do cơ quan Hải Phòng công bố',
+  SITE_REVIEW:'Rà soát điểm cơ sở OSM',SITES_1043:'Hồ sơ điểm cơ sở bổ sung',GAP_OSM:'OpenStreetMap bổ sung vùng thiếu',HUAZHONG:'Overture Maps (điểm bổ sung)',
+  TARGET19:'Rà địa bàn ít mẫu · OSM và Overture',DEEP19_CDLA:'Tiện ích và cơ sở theo địa bàn · Overture',GAP19_CDLA:'Cơ sở bổ sung ngày 19/12 · Overture và nguồn đối chiếu',WARD18_BUSINESSES:'Đối chiếu cơ sở theo xã · OSM và Overture',WARD18_POI:'Đối chiếu tiện ích theo xã · OSM và Overture',OSM_OVERPASS_1218:'OpenStreetMap · Overpass 18/12 (bổ sung theo xã)'};
+const sourceLabel=id=>`<abbr title="${esc(id)}">${esc(sourceNames[id]||id)}</abbr>`;
 function sources(s) {
   const linked = s.spec?.companies?.linkedPoi;
   const linkedNote = Number.isSafeInteger(linked) && linked>=0 ?
     'Có '+fmt(linked)+' điểm đã tính ở lớp tiện ích. ' : '';
-  const expanded=s.spec?.companies?.source_ids?.includes('EXPAND17_BUSINESSES');
+  const expanded=s.spec?.companies?.source_ids?.some(id=>['EXPAND17_BUSINESSES','WARD18_BUSINESSES'].includes(id));
   const combined=expanded&&Number.isSafeInteger(linked)?s.spec.companies.count+s.spec.poi.count-linked:null;
-  return titleBar('Nguồn dữ liệu')+`<p>Hải Phòng · Địa giới từ 01/07/2025. ${s.local?'Chỉ dùng nội bộ. Dữ liệu được kiểm tra ngày 18/12/2026.':'Tệp mẫu thu ngày 18/12/2026.'}</p>`+
-    ids.map(id=>`<div class="source"><strong>${names[id]} · ${meta(s,id)}</strong><small>${esc(s.spec?.[id]?.source_ids.join(' · '))}</small></div>`).join('')+
+  return titleBar('Nguồn dữ liệu')+`<p>Hải Phòng · Địa giới từ 01/07/2025. ${s.local?'Chỉ dùng nội bộ. Dữ liệu được kiểm tra ngày '+(s.spec?.companies?.source_ids?.includes('GAP19_CDLA')?'19':'18')+'/12/2026.':'Tệp mẫu thu ngày 18/12/2026.'}</p>`+
+    ids.map(id=>`<div class="source"><strong>${names[id]} · ${meta(s,id)}</strong><small>${(s.spec?.[id]?.source_ids||[]).map(sourceLabel).join(' · ')}</small></div>`).join('')+
     (s.coverage?`<p>Có đường tại ${s.coverage.roads} đơn vị, có tiện ích thuộc ${Object.keys(s.spec.poi.categories||{}).length} nhóm đã trích tại ${s.coverage.poi} và có điểm doanh nghiệp mẫu tại ${s.coverage.businesses}. 0 điểm trong bản trích OSM khác với chưa khảo sát doanh nghiệp.</p>`:'')+
     `<p>${link('https://github.com/truongdinh018/GeoVN','GeoVN')} · Ranh giới tham khảo. Hai cấp chưa khớp hoàn toàn, quyền tái phát hành đang được rà soát.</p>
     <p>${link('https://github.com/HuyChuong/vietnam-administrative-units/blob/main/data/xa.csv','ChuongKT / Địa Chỉ Việt')} · CC BY 4.0. Lọc mã 31, nối theo mã xã, tính mật độ từ diện tích hành chính. Năm nhóm theo ngũ phân vị cố định của 114 đơn vị năm 2025.</p>

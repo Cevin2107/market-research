@@ -141,7 +141,9 @@ dialog::backdrop{background:#10233866}
 i.province{border:2px solid #173D5D}
 i.wards{border:1px solid #64748B}
 i.roads{height:4px;background:#425B76}
+i.roads{box-shadow:0 0 0 1px #fff}
 i.minor{height:2px;background:#74879B}
+i.alley{height:1.5px;background:#8A9BB0}
 i.unknown{background:#CBD5E1}
 i.poi,i.companies{width:12px;background:#6D28D9}
 i.poi{border-radius:50%;background:#B45309}
@@ -194,7 +196,7 @@ i.poi{border-radius:50%;background:#B45309}
   main.sheet{--lift:var(--sheet-height)}
   main.sheet.folded{--lift:64px}
   #stage{grid-column:1}
-  .foot{justify-content:center;padding:3px 0;gap:5px;font-size:11px;bottom:var(--lift)}
+  .foot{justify-content:center;padding:3px 4px;gap:3px;font-size:9.5px;white-space:nowrap;bottom:var(--lift)}
   .live .foot{right:0}
   #controls,.with-detail #controls{right:10px;bottom:calc(30px + var(--lift))}
   .sheet #controls{display:flex}
@@ -234,3 +236,20 @@ i.poi{border-radius:50%;background:#B45309}
   }
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* Base map choice (WeMap styles). Native radios: arrow keys, Tab and focus ring come for free. */
+.basemaps{border:0;margin:18px 0 0;padding:0;min-width:0}
+.basemaps legend{font-size:11px;letter-spacing:1.15px;text-transform:uppercase;color:#57707e;margin-bottom:8px;padding:0}
+.basemaps .choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.basemap{position:relative;display:block;min-width:0}
+.basemap input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.basemap span{display:block;min-height:40px;padding:10px 6px;border:1px solid var(--line);border-radius:8px;text-align:center;font-size:13px;line-height:1.25;overflow-wrap:anywhere;background:white}
+.basemap span small{display:block;font-size:11px;color:var(--muted)}
+.basemap input:checked+span{border:2px solid var(--teal);background:var(--tint);color:var(--action);font-weight:600}
+.basemap input:checked+span:before{content:"✓ ";font-weight:700}
+.basemap input:focus-visible+span{outline:3px solid var(--teal);outline-offset:2px}
+.basemap.off span{color:#64748b;background:#f5f7f9;border-style:dashed}
+.basemap.off input{cursor:not-allowed}
+.basemaps>small{display:block;margin-top:6px;color:var(--muted);font-size:12px;line-height:1.45}
+.basemaps>small:empty{display:none}
+@media (max-width:360px){.basemaps .choices{grid-template-columns:repeat(2,minmax(0,1fr))}}

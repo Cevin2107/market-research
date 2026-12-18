@@ -257,6 +257,7 @@ async function browser(width,height){
       if(before==='true')await click(q);
     }
     assert.equal(roads.length,roadStart,'Roads loaded before selecting a ward');
+    assert(await evaluate('!document.querySelector("#layers .basemaps, #layers [name=basemap]")'));
     if(regional)assert(await evaluate('document.querySelector("#layers").innerText.includes("Chọn xã")'));
     const people=await sample();
     await change('#metric','density_km2');
@@ -314,6 +315,8 @@ async function browser(width,height){
     await click('[data-act=point][data-id="way/743224594"]');
     await until('document.querySelector("#detail").innerText.includes("94 Trần Phú")');
     assert(await evaluate('document.querySelector("#detail .warn").innerText.length>0'));
+    // Chosen point is highlighted on the map, not only listed in the panel.
+    await until('document.querySelector("#preview").dataset.point==="way/743224594"');
     await snap('hong-phat-'+width);
     await click('header [data-act=sources]');
     assert(await evaluate('document.querySelector("#sources").open'));
@@ -424,7 +427,7 @@ try {
     assert.equal(manifest.profile,'hp-local-2');
   }
   const sha256=hash('sha256',m);
-  assert.equal(sha256,hash('sha256',readFileSync('data/processed/'+(manifest.revision?.id==='hp-expand-20261218-17'?'expand17/':manifest.revision?.id==='hp-sites-20261218-1136'?'sites1136/':manifest.layers.businesses.review?'sites1043/':manifest.layers.poi.review?'coverage1011/':manifest.revision?'verified/':regional?'local/':'')+'manifest.json')));
+  assert.equal(sha256,hash('sha256',readFileSync('data/processed/'+(manifest.revision?.id==='hp-target-20261219'?'target19/':manifest.revision?.id==='hp-deep-20261219'?'deep19/':manifest.revision?.id==='hp-gap-20261219'?'gap19/':manifest.revision?.id==='hp-ward-20261218-18'?'ward18/':manifest.revision?.id==='hp-osm-20261218-1218'?'osm1218/':manifest.revision?.id==='hp-expand-20261218-17'?'expand17/':manifest.revision?.id==='hp-sites-20261218-1136'?'sites1136/':manifest.layers.businesses.review?'sites1043/':manifest.layers.poi.review?'coverage1011/':manifest.revision?'verified/':regional?'local/':'')+'manifest.json')));
   log.manifest={version:manifest.version,profile:manifest.profile,sha256,counts:Object.fromEntries(Object.entries(manifest.layers).map(([id,layer])=>[id,layer.count]))};
   wards=JSON.parse(readFileSync('dist/data/wards.geojson')).features;
   log.build={};

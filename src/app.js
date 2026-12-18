@@ -1,7 +1,7 @@
-import {ids,pointIds,search,normalize,request,loadLayer,points,thresholds,byName} from './domain.js';
+import {ids,pointIds,search,normalize,request,loadLayer,loadRoadOverview,points,thresholds,byName} from './domain.js';
 import {esc,notice,layerPanel,legend,detail,directory,sources,pointType} from './views.js';
 import {icon} from './icons.js';
-import {createMap} from './wemap.js';
+import {createMap,basemaps,DEFAULT_BASEMAP} from './wemap.js';
 
 import {createPreview} from './preview.js';
 
@@ -11,6 +11,13 @@ const input=$('#search'), suggestions=$('#suggestions'), dialog=$('#sources');
 const s={data:{},visible:{province:true,wards:true},pending:{},errors:{},filters:{poi:'',companies:''},
   wards:new Map(),pops:new Map(),metric:'population',kind:'',page:0,status:'checking',showKey:false};
 let map,previousFocus,options=[],active=0,manifestError=false;
+// Base map choice: only a style id from the SDK catalogue is stored, nothing personal.
+const BASEMAP_KEY='atlas-hp-basemap';
+function savedBasemap(){
+  try{const id=localStorage.getItem(BASEMAP_KEY);return basemaps.some(b=>b.id===id)?id:DEFAULT_BASEMAP;}
+  catch{return DEFAULT_BASEMAP;}
+}
+s.basemap={id:savedBasemap(),state:'unavailable',failed:new Set()};
 document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));
 const showingPanel=()=>['detail','list'].includes(s.panel);
 function replace(el,html) {
@@ -45,7 +52,9 @@ function updateMap() {
       cache[id]={key,data,collection:{...data,features:points(s.data,id,s.filters,s.ward?.id).matches}};
     layers[id]=cache[id].collection;
   }
-  const state={layers,visible:{...s.visible},metric:s.metric,breaks:thresholds[s.metric],selection:s.ward};
+  const picked=s.point?{id:pointType(s.point),feature:s.point}:null;
+  if(s.visible.roads&&s.data.roadsMain)layers.roadsMain=s.data.roadsMain;
+  const state={layers,visible:{...s.visible},metric:s.metric,breaks:thresholds[s.metric],selection:s.ward,picked};
   if(!sdkReady())preview.update(state);
   if(s.status==='loading'||sdkReady())map?.update(state);
 }
@@ -72,8 +81,18 @@ function syncRoads(force=false) {
       render();
     });
 }
+// The overview is a convenience: a failure only hides city-wide main roads, never ward roads.
+let overviewRequest;
+function syncOverview(){
+  if(s.spec?.roads.file!=='wards'||!s.visible.roads||s.data.roadsMain||overviewRequest||s.overviewError)return;
+  const job=overviewRequest=new AbortController();
+  loadRoadOverview(s.revision,job.signal)
+    .then(data=>{s.data.roadsMain=data;})
+    .catch(()=>{s.overviewError=true;})
+    .finally(()=>{if(overviewRequest===job){overviewRequest=null;render();}});
+}
 function render(){
-  syncRoads();
+  syncRoads();syncOverview();
   const focused=document.activeElement;
   const key=focused?.id ? '#'+focused.id : focused?.dataset?.act ?
     `[data-act="${focused.dataset.act}"]${focused.dataset.id?`[data-id="${CSS.escape(focused.dataset.id)}"]`:''}`:null;
@@ -81,7 +100,7 @@ function render(){
   const cursor=focused.selectionStart;
   const sdk=sdkReady(), showTable=!!s.table;
   const panel=$('#detail'), sidebar=$('#layers'), table=$('#directory');
-  const statusMarkup=(manifestError?'<strong>Không tải được danh mục dữ liệu.</strong><button data-act="reload">Thử lại</button>':'')+notice(s.status,s.connectionStage);
+  const statusMarkup=(manifestError?'<strong>Không tải được danh mục dữ liệu.</strong><button data-act="reload">Thử lại</button>':'')+notice(s.status,s.connectionStage,s.keyIssue);
   $('#notice').hidden=!statusMarkup;
   replace($('#notice'),statusMarkup);
   viewport.inert=showTable;
@@ -225,6 +244,7 @@ document.addEventListener('change',e=>{
   if(e.target.id==='metric'){s.metric=e.target.value;render();}
   if(e.target.id==='kind'){s.kind=e.target.value;s.page=0;render();$('.rows').scrollTop=0;}
   if(e.target.id==='road-kind'){s.roadKind=e.target.value;s.roadPage=0;render();}
+  if(e.target.name==='basemap'&&e.target.checked)chooseBasemap(e.target.value);
 });
 document.addEventListener('input',e=>{if(e.target.id==='companies-filter'&&!e.isComposing)filter('companies',e.target.value);});
 document.addEventListener('compositionend',e=>{if(e.target.id==='companies-filter')filter('companies',e.target.value);});
@@ -269,7 +289,7 @@ document.addEventListener('click',e=>{
       s.table=!s.table;s.panel=null;s.point=null;s.coincident=null;s.legend=false;s.compact=false;
       render();if(s.table)$('#kind')?.focus();break;
     case 'plus':case 'minus':camera()?.zoom(act==='plus'?1:-1);break;
-    case 'home':map?.stop();s.panel=null;s.ward=null;s.point=null;input.value='';clearSuggestions();render();camera()?.home();break;
+    case 'home':map?.stop();s.panel=null;s.ward=null;s.point=null;s.page=0;input.value='';clearSuggestions();render();camera()?.home();break;
   }
 });
 async function load(id) {
@@ -291,7 +311,7 @@ async function boot(){
   manifestError=false;
   try{
     const manifest=await (await request('./data/manifest.json')).json();
-    s.spec=normalize(manifest);
+    s.spec=normalize(manifest);s.revision=manifest.revision?.id;
     s.local=manifest.version===2;
     if(s.local){
       const coverage=Object.values(manifest.coverage_by_ward);
@@ -305,9 +325,21 @@ async function boot(){
 // The only entry point is the same-origin configuration, never a manual picker.
 // Invalidate late callbacks on navigation (including back/forward cache).
 let connectionEpoch=0, configRequest;
-function connectMap(token,epoch){
-  map=createMap({container:$('#map'),mode:'auto',token,insets,onSelect,onStatus:(status,stage)=>{
+// Without a usable key, still draw the project layers with WeMap GL JS on a plain base.
+// If the SDK itself cannot start, report the key problem and keep the Canvas preview.
+function connectMap(token,epoch,keyIssue){
+  const mode=keyIssue?'local':'auto';
+  s.keyIssue=keyIssue;
+  s.basemap.state='unavailable';s.basemap.pending=null;
+  map=createMap({container:$('#map'),mode,token,insets,onSelect,basemap:s.basemap.id,
+    onBasemap:event=>{if(epoch===connectionEpoch)onBasemap(event);},
+    onStatus:(status,stage)=>{
+      // A remembered non-default style that failed to start must not break every later visit.
+      if(['tile-error','style-error','error'].includes(status)&&s.basemap.id!==DEFAULT_BASEMAP){
+        s.basemap.id=DEFAULT_BASEMAP;try{localStorage.removeItem(BASEMAP_KEY);}catch{}
+      }
       if(epoch!==connectionEpoch)return;
+      if(keyIssue&&!['loading','ready-local'].includes(status))status=keyIssue;
       s.connectionStage=stage;s.status=status;
       if(!sdkReady()&&status!=='loading')for(const id of ids)if(s.errors[id]==='map')delete s.errors[id];
       render();
@@ -317,6 +349,23 @@ function connectMap(token,epoch){
   });
   updateMap();
   if(s.status==='loading'&&(s.ward||s.point))map.focus(s.point||s.ward);
+}
+function chooseBasemap(id){
+  if(!map?.basemap?.().available||s.basemap.state==='switching')return render();
+  map.setBasemap(id);
+}
+function onBasemap({status,id,failed}){
+  const b=s.basemap,switched=b.state==='switching';
+  if(failed)b.failed.add(failed);
+  b.state=status;b.lastFailed=failed;
+  if(status==='switching')b.pending=id;
+  else{
+    b.pending=null;
+    if(id)b.id=id;
+    // Only a switch the reader made and the SDK drew is remembered; the initial 'ready' fires before load.
+    if(switched&&(status==='ready'||(status==='error'&&id))){try{localStorage.setItem(BASEMAP_KEY,b.id);}catch{}}
+  }
+  render();
 }
 function resetConnection(){
   const epoch=++connectionEpoch;
@@ -341,10 +390,10 @@ async function autoConnect(){
     const {token}=await response.json();
     if(epoch!==connectionEpoch)return;
     if(typeof token==='string'&&token.trim())connectMap(token,epoch);
-    else {s.status='missing';render();}
+    else connectMap('',epoch,'missing');
   } catch {
     if(epoch!==connectionEpoch)return;
-    s.status='config-error';render();
+    connectMap('',epoch,'config-error');
   } finally {if(configRequest===controller)configRequest=null;}
 }
 render();boot();autoConnect();

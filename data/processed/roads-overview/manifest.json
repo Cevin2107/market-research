@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "profile": "hp-roads-overview-1",
+  "description": "Đường chính toàn thành phố (motorway→tertiary và nhánh nối), trích từ shard đường theo xã của bản phát hành cha. Tọa độ làm tròn 5 chữ số thập phân (~1 m).",
+  "parent": {
+    "dir": "data/processed/osm1218/",
+    "revision": "hp-osm-20261218-1218",
+    "manifest_sha256": "9b6e078a8f19170d0722f1aa3e6cdd30b139756f22b5d9bbf168cd9b1f70e899"
+  },
+  "crs": "OGC:CRS84",
+  "osm_snapshot_date": "2026-12-16",
+  "coverage": "osm_extract",
+  "source_ids": [
+    "OSM_FULL"
+  ],
+  "license": "ODbL-1.0",
+  "attribution": "© OpenStreetMap contributors",
+  "distribution": "internal_only",
+  "file": "roads-main.geojson",
+  "count": 6677,
+  "bytes": 2930034,
+  "sha256": "e5ac4a0f3a9ddb4721b0e731026d96d9341d878104eeebeb83aa1399a28aac2d",
+  "wards": 114
+}

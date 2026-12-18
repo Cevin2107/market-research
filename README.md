@@ -1,5 +1,38 @@
 # Market Research Hải Phòng · Atlas MVP cục bộ
-## hp-sites-20261218-1136 · bản nội bộ hiện hành
+
+## hp-deep-20261219 · bản nội bộ hiện hành
+
+Rà 114 địa bàn, có 6.207 POI và 1.030 cơ sở. 515 liên kết giữa hai lớp cho 6.722 địa điểm sau khi trừ giao đã biết. Bổ sung 1.154 tiện ích ở 108 đơn vị, 133 cơ sở ở 42 đơn vị. Trong số cơ sở bổ sung, 116 điểm liên kết POI, 17 vị trí riêng. Vĩnh Thuận có 4 cơ sở. Bạch Long Vĩ chưa có mẫu cơ sở đủ căn cứ.
+
+Nguồn tọa độ Overture Maps Foundation, Meta và Microsoft, Places 2026-12-16.0, CDLA-Permissive-2.0. Dữ liệu bổ sung nằm trong hai tệp cần rà soát. Đối chiếu tên và khu vực từ trang đơn vị, danh mục dịch vụ, di tích và hồ sơ công khai khi có. 19 cơ sở có liên kết tham chiếu thêm. Các cơ sở còn lại phân loại theo tên và nhóm dịch vụ của nguồn, không xác nhận đăng ký hoặc hoạt động. Kiểm tra mã, vị trí trong ranh xã, trùng ID, tên và khoảng cách. Chưa xác minh thực địa. 81 bản ghi nằm ngoài ranh thành phố nhưng thuộc đúng một đơn vị cấp xã.
+
+Dùng npm run build -- --gap19 để khôi phục bản trước. Dùng npm run build để chọn deep19.
+
+### Lịch sử
+
+## hp-gap-20261219 · nội bộ
+
+Có 897 điểm cơ sở trên 112/114 đơn vị, tăng 26 điểm tại 24 địa bàn trước đây chưa có mẫu. Vĩnh Thuận và Bạch Long Vĩ còn thiếu mẫu. 12 trong 26 điểm đã có ở lớp POI. Hai lớp có 5.551 địa điểm sau khi trừ 399 liên kết đã biết. 5.053 tiện ích và bốn lớp còn lại giữ nguyên.
+
+Tất cả 26 điểm mới dùng tọa độ Overture Maps Foundation, Meta, Places 2026-12-16.0, CDLA-Permissive-2.0. Giữ riêng trong sites-cdla.geojson ở trạng thái cần rà soát. Tên và khu vực được đối chiếu với trang đơn vị, hồ sơ, danh mục dịch vụ hoặc điểm bán. Nguồn danh mục có thể dùng chung dữ liệu. Mức tin cậy từ 0,70 là chỉ số của nguồn, không phải sai số GPS. Chưa xác minh thực địa, tình trạng hoạt động hoặc số pháp nhân.
+
+Dùng npm run build -- --ward18 để trở lại bản trước. Dùng npm run build -- --gap19 để chọn gap19.
+
+
+## hp-ward-20261218-18 · lịch sử
+
+Bản nền hp-osm-20261218-1218 có 3.679 tiện ích và 438 cơ sở. Bản này có 5.053 tiện ích ở 114/114 địa bàn và 871 cơ sở ở 88/114 địa bàn. Khi gộp hai lớp, trừ 387 liên kết đã biết còn 5.537 địa điểm. Đã sửa liên kết Hồng Phát cùng OSM way/743224594, giữ tọa độ gốc. Có 26 địa bàn chưa có mẫu cơ sở. Những điểm được ghi nhận trên bản đồ có thể thuộc cùng chuỗi, chưa xác minh pháp nhân hay hoạt động.
+
+- © OpenStreetMap contributors, ODbL 1.0. Trích xuất Geofabrik Việt Nam 16/12/2026 bổ sung 315 POI, 84 cơ sở. Hai vùng leisure=park ở Bạch Long Vĩ chỉ có thẻ loại. Không gán tên, không di chuyển bến tàu ngoài ranh.
+- Overture Maps Foundation, Meta và Microsoft, CDLA-Permissive-2.0, bản 2026-12-16.0. Tệp cần rà soát riêng bổ sung 1.059 POI và 349 cơ sở. Đối chiếu tên với loại, tọa độ với đúng một xã, loại trùng theo mã, tên và khoảng cách. Ngưỡng tin cậy nguồn từ 0,85 cho cơ sở, trường, bệnh viện, di tích và chùa, từ 0,90 cho nhóm POI còn lại. Chưa khảo sát thực địa.
+- Tổng tăng 1.374 POI gồm 300 điểm chưa có tên. Trong 433 cơ sở thêm có 198 liên kết POI. Có 77 bản ghi ngoài đường bao thành phố nhưng thuộc đúng một địa bàn. Không điều chỉnh ranh.
+- CSV trong Git khác bản gốc máy trước đây và có sáu dòng khác lớp dân số về dân số hoặc diện tích. Lớp dân số giữ nguyên dữ liệu của osm1218.
+
+Dùng npm run build -- --osm1218 để trở về dữ liệu của main. Dùng npm run build -- --ward18 để chọn ward18.
+
+### Lịch sử
+
+## hp-sites-20261218-1136 · bản nội bộ trước
 
 144 điểm cơ sở tại 48/114 đơn vị. Thêm Đức Minh, Vincom Royal Island, V52 và kho CFS Maersk từ OSM (© OpenStreetMap contributors, ODbL 1.0). Tệp sites-cdla.geojson riêng có thêm khu nhà xưởng Huazhong từ Meta, Overture Maps Foundation (CDLA-Permissive-2.0). Hồ sơ HEZA ghi nhận Fu Ming thuê một phần khu đất. Chưa xác minh hoạt động hiện tại. Không dùng để đếm pháp nhân.
 
@@ -29,7 +62,7 @@ Bản trước giữ cấu trúc v2 và sáu lớp. Tổng khi đó là 1.502 PO
 
 Xem [nhật ký kiểm định](docs/PROGRESS.md). Dùng --verified để chọn data/processed/verified/. Quay về dữ liệu v2 bằng `npm run build -- --v2`, sau đó dùng `npm start`.
 
-Atlas tra cứu Hải Phòng sau sắp xếp năm 2025. WeMap GL JS 0.0.4 là renderer mặc định, tự kết nối bằng cấu hình máy chủ. Khi chưa cấu hình hoặc kết nối thất bại, GeoJSON tự hiển thị dữ liệu với trạng thái ở dưới header. Không cần chọn nền hay nhập khóa trong giao diện. Chỉ sử dụng nội bộ.
+Atlas tra cứu Hải Phòng sau sắp xếp năm 2025. WeMap GL JS 0.0.4 là renderer mặc định, tự kết nối bằng cấu hình máy chủ. Khi chưa cấu hình hoặc kết nối thất bại, GeoJSON tự hiển thị dữ liệu với trạng thái ở dưới header. Không cần nhập khóa trong giao diện; có thể đổi bản đồ nền WeMap trong panel Lớp dữ liệu khi đã có khóa. Chỉ sử dụng nội bộ.
 
 ## Chạy trên Windows
 
@@ -47,14 +80,18 @@ Mở [http://127.0.0.1:4173](http://127.0.0.1:4173). Dừng bằng Ctrl+C. `npm 
 ### Demo trong 2 phút (trên chính CEVIN-LAPTOP)
 
 1. Mở http://127.0.0.1:4173 trong Chrome trên laptop. Nếu máy chủ chưa chạy, dùng `npm run dev` tại thư mục trên. Nếu đang chạy, chỉ tải lại trang sau build.
-2. WeMap tự kết nối với cấu hình sẵn. Khi thành công, thanh trạng thái biến mất. Nếu lỗi, Atlas tự hiển thị GeoJSON; không có nút chọn nền. Tắt một lớp địa giới để xem riêng; bật cả hai chỉ hiển thị viền thành phố và nét chung cấp xã. Các nét thuộc nền WeMap có thể vẫn xuất hiện.
+2. WeMap tự kết nối với cấu hình sẵn. Khi thành công, thanh trạng thái biến mất. Nếu lỗi, Atlas tự hiển thị GeoJSON và bộ chọn "Bản đồ nền WeMap" bị vô hiệu kèm lý do. Tắt một lớp địa giới để xem riêng; bật cả hai chỉ hiển thị viền thành phố và nét chung cấp xã. Các nét thuộc nền WeMap có thể vẫn xuất hiện.
 3. Gõ `Hai Duong` rồi Enter để chọn phường 10525. Bật Dân số, đổi sang mật độ. Tắt/bật Xã, phường và đặc khu. Bật Đường, ngõ và ngách để tải đúng vùng đã chọn; mở Chú giải.
 4. Bật Điểm tiện ích và Cơ sở doanh nghiệp, chọn điểm hoặc cụm đã hiển thị. Có thể tìm thêm địa điểm qua danh sách và bộ lọc. Mở Nguồn dữ liệu để đối chiếu 144 điểm cơ sở, 2.799 POI và 9 liên kết giữa hai lớp. Tìm `Bach Long Vi` để thấy nhãn chưa khảo sát.
 5. Dùng Chrome DevTools Device Toolbar để kiểm ở 390 × 844 và 360 × 800, sau đó thử chế độ giảm chuyển động. Đây vẫn là trang loopback của laptop; không dùng địa chỉ này trên điện thoại để truy cập máy khác.
 
 ### Giới hạn WeMap và kiểm thử
 
-Khi có WEMAP_PUBLIC_TOKEN trong .env ở thư mục gốc, Atlas tự kết nối khi mở trang: vẫn dùng WeMap SDK, thử đối tượng style REST trước và SDK mặc định nếu lỗi vận chuyển theo cơ chế hiện tại. Biến môi trường của máy chủ được ưu tiên, giá trị rỗng tắt tự kết nối. Tải lại trang sau khi đổi .env. Chỉ dùng khóa được phép cung cấp cho trình duyệt vì SDK nhận qua /config.json; không chia sẻ .env hoặc log mạng. Nếu không cấu hình, CDN/WebGL hoặc tài nguyên nền gặp lỗi, GeoJSON tự hiển thị, không có điều khiển đổi nền. 401/403 không tự thử né quyền. SDK báo sẵn sàng chưa chứng minh đã render tile thật; cần kiểm thử trực quan tile và sáu lớp theo [tiêu chí nghiệm thu](docs/product/acceptance-criteria.md). Không dùng proxy hay đổi origin để vượt giới hạn dịch vụ.
+Khi có WEMAP_PUBLIC_TOKEN trong .env ở thư mục gốc, Atlas tự kết nối khi mở trang: vẫn dùng WeMap SDK, thử đối tượng style REST trước và SDK mặc định nếu lỗi vận chuyển theo cơ chế hiện tại. Biến môi trường của máy chủ được ưu tiên, giá trị rỗng tắt tự kết nối. Tải lại trang sau khi đổi .env. Chỉ dùng khóa được phép cung cấp cho trình duyệt vì SDK nhận qua /config.json; không chia sẻ .env hoặc log mạng. Nếu không cấu hình, CDN/WebGL hoặc tài nguyên nền gặp lỗi, GeoJSON tự hiển thị, bộ chọn nền bị vô hiệu. 401/403 không tự thử né quyền. SDK báo sẵn sàng chưa chứng minh đã render tile thật; cần kiểm thử trực quan tile và sáu lớp theo [tiêu chí nghiệm thu](docs/product/acceptance-criteria.md). Không dùng proxy hay đổi origin để vượt giới hạn dịch vụ.
+
+Bản đồ nền: panel Lớp dữ liệu có nhóm radio "Bản đồ nền WeMap" gồm Mặc định (osm-bright), Đường phố (mapbox-bright), Liberty (osm-liberty), Carto (carto), TomTom (tomtom), Ban đêm (tomtom-night). Danh sách lấy từ bộ chọn style có sẵn trong chính wemap-gl-js@0.0.4 (WeStyleSelector, `https://apis.wemap.asia/v2/styles/<id>/style.json`); tài liệu công khai docs.wemap.asia chỉ nêu osm-bright và không có kiểu vệ tinh nên Atlas không có "Vệ tinh". Mỗi lần chọn, style được tải qua REST với khóa và kiểm (HTTP 200, version 8, có nguồn vector/raster); lỗi hoặc 401/403 thì giữ nền cũ, đánh dấu "Không khả dụng" và báo bằng chữ. Đổi nền dùng setStyle rồi thêm lại toàn bộ lớp hp-* đúng thứ tự, giữ camera và điểm đang chọn. Lựa chọn lưu ở localStorage khóa `atlas-hp-basemap` (chỉ mã kiểu nền). Chỉ đổi được khi trang dùng style WeMap tải bằng khóa; nền trơn và GeoJSON hiện bộ chọn vô hiệu. Chưa kiểm với WeMap live.
+
+Không có khóa (hoặc không đọc được /config.json): Atlas vẫn vẽ sáu lớp bằng WeMap GL JS trên nền trơn (trạng thái "WeMap SDK · Nền trơn"); chỉ khi chính SDK không khởi động được (CDN/WebGL) mới dùng bản xem trước GeoJSON/Canvas. Hosting tĩnh (Vercel) không có scripts/serve.mjs: `npm run build` ghi `dist/config.json` khi biến môi trường `WEMAP_PUBLIC_TOKEN` có giá trị lúc build (không đọc .env). Chỉ đặt khóa dành cho trình duyệt, giới hạn theo domain trên WeMap. Dữ liệu manifest ghi internal_only: không bật deploy công khai khi Quân chưa duyệt.
 
 `npm run check:data`, `npm test`, `npm run build`, `node tests/release-http.mjs` kiểm dữ liệu, hợp đồng adapter, nhãn và HTTP. `npm run test:browser` kiểm bản xem trước, thao tác và fallback CDN tự động với cấu hình giả lập bằng Chrome sandbox; xem kết quả thực tế trong [PROGRESS](docs/PROGRESS.md). Ảnh/log của lần chạy mới nằm dưới `data/staging/atlas-qa/` nếu trình duyệt khởi tạo được.
 
