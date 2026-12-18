@@ -10,6 +10,20 @@ const localStyle = () => ({ version: 8, sources: {}, layers: [
 ] })
 let sdk
 
+// Base styles listed by the official SDK's own style picker (WeStyleSelector in
+// wemap-gl-js@0.0.4/dist/wemap-gl.js). Each one is still validated when fetched.
+const STYLES = 'https://apis.wemap.asia/v2/styles/'
+export const DEFAULT_BASEMAP = 'osm-bright'
+export const basemaps = [
+  { id: 'osm-bright', name: 'Mặc định' },
+  { id: 'mapbox-bright', name: 'Đường phố' },
+  { id: 'osm-liberty', name: 'Liberty' },
+  { id: 'carto', name: 'Carto' },
+  { id: 'tomtom', name: 'TomTom' },
+  { id: 'tomtom-night', name: 'Ban đêm', dark: true }
+]
+const knownBasemap = id => basemaps.some(b => b.id === id)
+
 export function loadSDK() {
   if (sdk) return sdk
   const css = document.createElement('link')
@@ -65,13 +79,18 @@ function squareIcon() {
 function styles({ metric, breaks }, font, local) {
   const major = ['in', 'highway', 'motorway', 'trunk', 'primary', 'secondary', 'tertiary',
     'motorway_link', 'trunk_link', 'primary_link', 'secondary_link', 'tertiary_link']
+  const paths = ['in', 'highway', 'footway', 'path', 'steps', 'track', 'cycleway', 'pedestrian']
+  const alley = ['any', ['==', 'is_alley', true], paths]
+  const minor = ['all', ['none', major], ['none', paths], ['!=', 'is_alley', true]]
+  const width = (...stops) => ['interpolate', ['exponential', 2], ['zoom'], ...stops.flat()]
   const cluster = ['has', 'point_count']
   const count = {
     ...font, 'text-field': '{point_count_abbreviated}', 'text-size': 13,
     'text-allow-overlap': true, 'text-ignore-placement': true
   }
   const line = (id, source, color, width) => ({
-    id, source, type: 'line', paint: { 'line-color': color, 'line-width': width }
+    id, source, type: 'line', paint: { 'line-color': color, 'line-width': width },
+    layout: { 'line-join': 'round', 'line-cap': 'round' }
   })
   const square = {
     'icon-image': 'hp-square', 'icon-allow-overlap': true, 'icon-ignore-placement': true
@@ -81,16 +100,35 @@ function styles({ metric, breaks }, font, local) {
       'fill-color': populationColor(metric, breaks), 'fill-opacity': 0.69, 'fill-outline-color': 'rgba(0,0,0,0)'
     } },
     { id: 'wards', source: 'wards', type: 'fill', paint: { 'fill-color': '#087F8C', 'fill-opacity': 0.03, 'fill-outline-color': 'rgba(0,0,0,0)' } },
+    // City-wide main roads (overview file), below the chosen ward's full network.
+    { ...line('overview-case', 'roadsMain', '#FFFFFF', width([11, 2.5], [14, 5], [16, 10], [18, 15])), minzoom: 11 },
+    { ...line('overview', 'roadsMain', '#425B76', width([8, 0.8], [10, 1.2], [14, 3], [16, 7], [18, 11])) },
+    // Same three tiers as the Canvas preview: alleys/footpaths, branch streets, main roads.
+    // Widths grow with zoom (roughly real metres); white casings keep roads readable over fills.
+    { ...line('alley', 'roads', '#8A9BB0', width([15, 0.7], [17, 2.5], [19, 3.5])),
+      filter: alley, minzoom: 15, paint: { 'line-color': '#8A9BB0', 'line-width': width([15, 0.7], [17, 2.5], [19, 3.5]), 'line-opacity': 0.9 } },
+    { ...line('side-case', 'roads', '#FFFFFF', width([15, 3.5], [17, 7], [19, 9])),
+      filter: minor, minzoom: 15 },
+    { ...line('side', 'roads', '#74879B', width([13, 0.8], [15, 2], [17, 4.5], [19, 6])),
+      filter: minor, minzoom: 13 },
+    { ...line('main-case', 'roads', '#FFFFFF', width([10, 2.5], [14, 5], [16, 10], [18, 15])),
+      filter: major, minzoom: 9 },
+    { ...line('main', 'roads', '#425B76', width([10, 1.5], [14, 3], [16, 7], [18, 11])),
+      filter: major, minzoom: 9 },
+    // Administrative lines above roads so they stay readable over the road network.
     { ...line('boundaries', 'ward-lines', administrativeInk.ward.color, administrativeInk.ward.width),
       filter: ['==', 'kind', 'shared'], layout: {'line-join':'round','line-cap':'butt'} },
     { ...line('ward-exterior', 'ward-lines', administrativeInk.ward.color, administrativeInk.ward.width),
       filter: ['==', 'kind', 'exterior'], layout: {'line-join':'round','line-cap':'butt'} },
     { ...line('province', 'province', administrativeInk.city.color, administrativeInk.city.width),
       layout: {'line-join':'round','line-cap':'butt'} },
-    { ...line('side', 'roads', '#74879B', ['interpolate', ['linear'], ['zoom'], 14, 1, 18, 3]),
-      filter: ['none', major], minzoom: 14 },
-    { ...line('main', 'roads', '#425B76', ['interpolate', ['linear'], ['zoom'], 9, 1, 17, 4]),
-      filter: major, minzoom: 9 },
+    // Street names along the line (needs the WeMap style's glyphs, so not in the plain local style).
+    { id: 'overview-names', source: 'roadsMain', type: 'symbol', minzoom: 14, filter: ['has', 'name'],
+      layout: { ...font, 'text-field': '{name}', 'text-size': 12, 'symbol-placement': 'line', 'text-max-angle': 30 },
+      paint: { 'text-color': '#1F3550', 'text-halo-color': '#FFFFFF', 'text-halo-width': 2 } },
+    { id: 'road-names', source: 'roads', type: 'symbol', minzoom: 15, filter: ['has', 'name'],
+      layout: { ...font, 'text-field': '{name}', 'text-size': 11, 'symbol-placement': 'line', 'text-max-angle': 30 },
+      paint: { 'text-color': '#3B4F66', 'text-halo-color': '#FFFFFF', 'text-halo-width': 2 } },
     line('halo', 'selection', '#FFFFFF', 6),
     line('focus', 'selection', '#087F8C', 3),
     { id: 'labels', source: 'wards', type: 'symbol', minzoom: 10,
@@ -105,10 +143,23 @@ function styles({ metric, breaks }, font, local) {
     { id: 'companies', source: 'companies', type: 'symbol', filter: ['!has', 'point_count'],
       layout: { ...square, 'icon-size': 0.4 } },
     { id: 'group', source: 'companies', type: 'symbol', filter: cluster,
-      layout: { ...square, ...(local ? {} : count), 'icon-size': 0.9 }, paint: { 'text-color': '#FFFFFF' } }
+      layout: { ...square, ...(local ? {} : count), 'icon-size': 0.9 }, paint: { 'text-color': '#FFFFFF' } },
+    // Selected POI or business: drawn last so it stays above clusters.
+    // White under teal keeps the ring readable on light and dark fills alike.
+    { id: 'picked-halo', source: 'picked', type: 'circle', paint: {
+      'circle-radius': 19, 'circle-color': '#FFFFFF', 'circle-opacity': 0.45,
+      'circle-stroke-width': 6, 'circle-stroke-color': '#FFFFFF'
+    } },
+    { id: 'picked-ring', source: 'picked', type: 'circle', paint: {
+      'circle-radius': 19, 'circle-opacity': 0, 'circle-stroke-width': 3, 'circle-stroke-color': '#087F8C'
+    } },
+    { id: 'picked', source: 'picked', type: 'circle', paint: {
+      'circle-radius': 8, 'circle-color': ['match', ['get', 'kind'], 'companies', '#6D28D9', '#B45309'],
+      'circle-stroke-width': 3, 'circle-stroke-color': '#FFFFFF'
+    } }
   ]
   // The local style has no remote glyphs; keep the cluster shapes and click handling.
-  return local ? layers.filter(layer => !['labels', 'count'].includes(layer.id)) : layers
+  return local ? layers.filter(layer => !['labels', 'count', 'overview-names', 'road-names'].includes(layer.id)) : layers
 }
 
 function bounds(feature) {
@@ -143,16 +194,40 @@ function sameData(id, first, second) {
     first.features.every((feature, i) => feature === second.features[i])
 }
 
-export function createMap({ container, token, mode = 'provider', onStatus, onSelect, onLayerError, insets = () => ({}) }) {
+// A style is usable only if it is a v8 style with at least one vector or raster source.
+function validStyle(style) {
+  return style?.version === 8 && Array.isArray(style.layers) &&
+    Object.values(style.sources || {}).some(s => ['vector', 'raster'].includes(s?.type))
+}
+
+// The project layers own the camera: drop any camera the base style carries.
+function withoutCamera(style) {
+  if (!['center', 'zoom', 'bearing', 'pitch'].some(k => k in style)) return style
+  const { center, zoom, bearing, pitch, ...rest } = style
+  return rest
+}
+
+function fontsOf(style) {
+  const fonts = style?.layers?.map(l => l.layout?.['text-font'])
+    .find(stack => Array.isArray(stack) && stack.length && stack.every(f => typeof f === 'string'))
+  return fonts ? { 'text-font': fonts } : {}
+}
+
+export function createMap({ container, token, mode = 'provider', basemap: wanted, onStatus, onSelect, onLayerError,
+  onBasemap = () => {}, insets = () => ({}) }) {
   const local = mode === 'local'
   const controller = new AbortController()
   let stage = "cdn"
   let map, timer, ready = false, closed = false, pendingFocus, writing
   let state = { layers: {}, visible: {} }
   let font = {}
+  // Base style switching: only after a style was fetched through REST with the key.
+  let key, basemap, startStyle, currentStyle, switching
   const rendered = new Map()
+  let picked = {}
   const failures = new Map()
-  const listeners = { load: loaded, error: mapError, click: select, webglcontextlost: lost, dragstart: () => { pendingFocus = undefined } }
+  const listeners = { load: loaded, error: mapError, click: select, webglcontextlost: lost,
+    'style.load': styleLoaded, dragstart: () => { pendingFocus = undefined } }
 
   // SDK gestures interrupt easing themselves. Calling stop during dragstart resets active handlers.
   function stopCamera() {
@@ -183,6 +258,9 @@ export function createMap({ container, token, mode = 'provider', onStatus, onSel
     controller.abort()
     ready = false
     clearTimeout(timer)
+    clearTimeout(switching?.timer)
+    switching = undefined
+    key = undefined
     if (!map) return
     for (const [type, handler] of Object.entries(listeners)) map.off(type, handler)
     map.remove()
@@ -203,6 +281,17 @@ export function createMap({ container, token, mode = 'provider', onStatus, onSel
       const ink = administrativeStrokes(state.layers, state.visible)
       return id === 'province' ? ink.city : ink.wards
     }
+    if (id === 'picked') {
+      // No selection: no data, so the layers are hidden (or never created).
+      const p = state.picked
+      if (!p) return null
+      if (picked.feature !== p.feature || picked.kind !== p.id) {
+        picked = { feature: p.feature, kind: p.id, data: { type: 'FeatureCollection', features: [{
+          type: 'Feature', geometry: p.feature.geometry, properties: { kind: p.id }
+        }] } }
+      }
+      return picked.data
+    }
     return id === 'selection' ? state.selection : state.layers[id]
   }
 
@@ -212,7 +301,8 @@ export function createMap({ container, token, mode = 'provider', onStatus, onSel
     failures.set(id, data)
     // SDK validation errors may fire synchronously inside addLayer.
     queueMicrotask(() => {
-      if (!closed && failures.get(id) === data) onLayerError(['selection','ward-lines'].includes(id) ? 'wards' : id)
+      // The highlight is decoration only; its failure must not flag a data layer.
+      if (!closed && id !== 'picked' && failures.get(id) === data) onLayerError(['selection','ward-lines'].includes(id) ? 'wards' : id === 'roadsMain' ? 'roads' : id)
     })
   }
 
@@ -220,12 +310,22 @@ export function createMap({ container, token, mode = 'provider', onStatus, onSel
     const source = event.sourceId ?? event.source?.id
     if (source?.startsWith('hp-')) return layerError(source.slice(3))
     if (writing) return layerError(writing)
+    // A missing base tile (or a decorative third-party source such as osm-liberty's relief raster,
+    // which 404s) is local: MapLibre skips that tile. It must never swap the style back or drop
+    // WeMap for the GeoJSON preview once the map is running.
+    const baseTile = !!event.tile || !!(source && !source.startsWith('hp-'))
+    if (switching?.applying) return baseTile ? undefined : revert(switching)
+    if (ready) {
+      // A base style the reader chose must not take the project layers down with it.
+      if (!baseTile && !local && basemap !== startStyle?.id && currentStyle) revert({ id: basemap, previous: startStyle })
+      return
+    }
     if (!local && [401,403].includes(event.error?.status)) return stop('denied')
-    if (!ready || !local) stop(event.tile && !local ? 'tile-error' : 'error')
+    stop(baseTile && !local ? 'tile-error' : 'error')
   }
 
   function render() {
-    if (!ready) return
+    if (!ready || switching?.applying) return
     const specs = styles(state, font, local)
     const ink = administrativeStrokes(state.layers, state.visible)
     for (const source of new Set(specs.map(spec => spec.source))) {
@@ -233,6 +333,8 @@ export function createMap({ container, token, mode = 'provider', onStatus, onSel
       const visibility = {}
       const enabled = spec => spec.id === 'province' ? ink.showCity :
         spec.id === 'boundaries' ? ink.showShared : spec.id === 'ward-exterior' ? ink.showExterior :
+        source === 'picked' ? !!state.picked && !!state.visible[state.picked.id] :
+        source === 'roadsMain' ? !!state.visible.roads :
         (source === 'selection' || state.visible[source])
       const previous = rendered.get(source)
       if (data && sameData(source, failures.get(source), data)) continue
@@ -317,13 +419,81 @@ export function createMap({ container, token, mode = 'provider', onStatus, onSel
     if (closed || ready) return
     clearTimeout(timer)
     ready = true
-    const fonts = map.getStyle().layers.map(l => l.layout?.['text-font'])
-      .find(stack => Array.isArray(stack) && stack.length && stack.every(f => typeof f === 'string'))
-    if (fonts) font = { 'text-font': fonts }
+    font = fontsOf(map.getStyle())
     render()
     onStatus(local ? 'ready-local' : 'ready')
     map?.resize()
     focus(pendingFocus)
+  }
+
+  // Returns { style } for a valid v8 style, otherwise { status: 'denied' | 'error' }.
+  // Transport failures (TypeError) are rethrown so the caller can decide.
+  async function fetchStyle(id, secret = key) {
+    const url = new URL(STYLES + id + '/style.json')
+    url.searchParams.set('key', secret)
+    const response = await fetch(url, { signal: controller.signal, cache: 'no-store',
+      credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer' })
+    if ([401, 403].includes(response.status)) return { status: 'denied', id }
+    if (!response.ok) return { status: 'error', id }
+    const style = await response.json()
+    return validStyle(style) ? { style: withoutCamera(style), id } : { status: 'error', id }
+  }
+
+  function apply(job) {
+    // The SDK drops every custom source, layer and image on a full style swap.
+    job.applying = true
+    switching = job
+    clearTimeout(job.timer)
+    job.timer = setTimeout(() => revert(job), 20000)
+    try {
+      map.setStyle(job.style, { diff: false })
+    } catch {
+      revert(job)
+    }
+  }
+
+  function revert(job) {
+    clearTimeout(job.timer)
+    // The style we came from also failed: the existing fallback takes over.
+    if (job.back || !job.previous) { switching = undefined; return stop('style-error') }
+    apply({ id: job.previous.id, style: job.previous.style, back: true, failed: job.id })
+  }
+
+  function styleLoaded() {
+    const job = switching
+    if (closed || !job?.applying) return
+    clearTimeout(job.timer)
+    switching = undefined
+    basemap = job.id
+    currentStyle = { id: job.id, style: job.style }
+    rendered.clear()
+    failures.clear()
+    font = fontsOf(map.getStyle())
+    render()
+    onBasemap(job.back ? { status: 'error', id: basemap, failed: job.failed } : { status: 'ready', id: basemap })
+  }
+
+  async function setBasemap(id) {
+    if (closed || !ready || !key || !knownBasemap(id)) return false
+    if (id === basemap && !switching) return true
+    if (switching?.applying) return false
+    const job = switching = { id, previous: currentStyle }
+    onBasemap({ status: 'switching', id, current: basemap })
+    let result
+    try {
+      result = await fetchStyle(id)
+    } catch {
+      result = { status: 'error', id }
+    }
+    if (closed || switching !== job) return false
+    if (!result.style) {
+      switching = undefined
+      onBasemap({ status: result.status, id: basemap, failed: id })
+      return false
+    }
+    job.style = result.style
+    apply(job)
+    return true
   }
 
   async function start() {
@@ -337,20 +507,22 @@ export function createMap({ container, token, mode = 'provider', onStatus, onSel
       timer = setTimeout(() => stop('error'), 25000)
       let styleOptions = local ? { style: localStyle() } : { accessToken: token.trim() }
       if (mode === 'rest' || mode === 'auto') {
-        const url = new URL('https://apis.wemap.asia/v2/styles/osm-bright/style.json')
-        url.searchParams.set('key', token.trim())
         try {
-          const response = await fetch(url, {signal: controller.signal, cache: 'no-store',
-            credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer'})
+          // A remembered choice that is no longer served falls back to the default style once.
+          const first = knownBasemap(wanted) ? wanted : DEFAULT_BASEMAP
+          let result = await fetchStyle(first, token.trim())
           if (closed) return
-          if ([401,403].includes(response.status)) return stop('denied')
-          if (!response.ok) return stop('style-error')
-          const style = await response.json()
-          if (closed) return
-          if (style?.version !== 8 || !Array.isArray(style.layers) ||
-              !Object.values(style.sources || {}).some(s => ['vector','raster'].includes(s?.type)))
-            return stop('style-error')
-          styleOptions = {style}
+          if (result.status === 'error' && first !== DEFAULT_BASEMAP) {
+            onBasemap({ status: 'error', id: DEFAULT_BASEMAP, failed: first })
+            result = await fetchStyle(DEFAULT_BASEMAP, token.trim())
+            if (closed) return
+          }
+          if (result.status === 'denied') return stop('denied')
+          if (!result.style) return stop('style-error')
+          styleOptions = { style: result.style }
+          key = token.trim()
+          basemap = result.id
+          startStyle = currentStyle = { id: result.id, style: result.style }
         } catch (error) {
           if (closed) return
           // A transport failure can hide the HTTP status. Never retry an explicit denial.
@@ -364,6 +536,7 @@ export function createMap({ container, token, mode = 'provider', onStatus, onSel
       map = new gl.Map({ container, ...styleOptions, interactive: true, dragPan: true, touchZoomRotate: true,
         center: [106.93, 20.68], zoom: 8, attributionControl: true })
       map.dragPan?.enable()
+      onBasemap({ status: key ? 'ready' : 'unavailable', id: basemap })
       for (const [type, handler] of Object.entries(listeners)) map.on(type, handler)
       // Leave the lower-left corner available for the Atlas legend.
     } catch (error) {
@@ -381,6 +554,8 @@ export function createMap({ container, token, mode = 'provider', onStatus, onSel
       map.zoomTo(map.getZoom() + delta, { duration: duration() })
     },
     resize() { map?.resize() },
+    basemap: () => ({ id: basemap, available: !!key && ready, switching: !!switching }),
+    setBasemap,
     focus, stop: stopCamera, destroy
   }
 }

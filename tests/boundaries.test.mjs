@@ -22,7 +22,12 @@ test('release administrative linework has exact endpoint coverage, original ring
   assert.equal(new Set([...shared,...outer]).size,4885);
   assert.deepEqual(new Set(shared),new Set([...counts].filter(([,n])=>n>1).map(([e])=>e)));
   assert.deepEqual(new Set(outer),new Set([...counts].filter(([,n])=>n===1).map(([e])=>e)));
-  assert.deepEqual(kind(ink.city,'city'),layers.province.features.flatMap(rings));
+  // City outline comes from the wards' outer edges (consistent set), not province.geojson.
+  assert.deepEqual(kind(ink.city,'city'),kind(ink.wards,'exterior'));
+  // Fallback: province.geojson only while wards are not loaded.
+  const fallback=administrativeStrokes({province:layers.province},{province:true,wards:true});
+  assert.deepEqual(kind(fallback.city,'city'),layers.province.features.flatMap(rings));
+  assert.deepEqual([fallback.showCity,fallback.showShared,fallback.showExterior],[true,false,false]);
   for(const id of ['11914','11948']){
     const f=layers.wards.features.find(f=>f.id===id);
     assert.ok(f);for(const e of segments(rings(f)))assert.ok(shared.includes(e)||outer.includes(e));
@@ -32,7 +37,8 @@ test('release administrative linework has exact endpoint coverage, original ring
     assert.deepEqual([next.showCity,next.showShared,next.showExterior],[p,w,w&&!p]);
     assert.equal(next.city,ink.city);assert.equal(next.wards,ink.wards);
   }
-  assert.equal(administrativeStrokes({wards:layers.wards},{province:true,wards:true}).showExterior,true);
+  const wardsOnly=administrativeStrokes({wards:layers.wards},{province:true,wards:true});
+  assert.deepEqual([wardsOnly.showCity,wardsOnly.showExterior],[true,false]);
   assert.equal(JSON.stringify(layers),before);
 });
 test('exact seams, hole, and disconnected island remain in linework',()=>{

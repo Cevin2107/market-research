@@ -1,5 +1,15 @@
 # Danh mục nguồn dữ liệu
-## hp-sites-20261218-1136 · bản nội bộ hiện hành
+## hp-osm-20261218-1218 · bản nội bộ hiện hành (bổ sung OSM Overpass)
+
+Cha: hp-sites-20261218-1136 (SHA-256 manifest e7f1aa9c…ec86eb). Tỉnh, xã, dân số, đường, Overture và sites-cdla giữ nguyên từng byte; `poi.geojson` và `businesses.geojson` chỉ nối thêm điểm mới sau phần cũ.
+
+| Mã nguồn | Nguồn và cách sử dụng | Quyền sử dụng và giới hạn |
+|---|---|---|
+| OSM_OVERPASS_1218 | [Overpass API](https://overpass-api.de/api/interpreter) (mirror [maps.mail.ru](https://maps.mail.ru/osm/tools/overpass/api/interpreter) khi máy chủ chính quá tải), 123 truy vấn theo bbox từng xã, `osm_base` 2026-12-18T14:18:18Z → 15:33:19Z. SHA-256 từng phản hồi, bbox, endpoint và quy tắc lọc trong `manifest.sources.OSM_OVERPASS_1218`; phản hồi thô ở `data/staging/osm1218/` (không phát hành). Thêm 880 POI (POI 2.799 → 3.679, 121 nhóm) và 294 điểm cơ sở doanh nghiệp (144 → 438; 48 → 62 đơn vị), trong đó 179 điểm là cửa hàng/chi nhánh thương hiệu trùng đối tượng với POI (`related_poi_id`, chỉ tính một lần: 3.929 địa điểm sau khử liên kết). Rà từng xã: `data/processed/osm1218/coverage-114.csv`. | © OpenStreetMap contributors, [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Dữ liệu cộng đồng, chưa xác minh thực địa; doanh nghiệp là `verification: osm_candidate`, `operating_status: unknown`, không phải danh bạ pháp nhân. Không giữ điện thoại, email, website, `contact:*`; `operator` chỉ giữ khi là tổ chức. Độ phủ không đều: phường trung tâm Hải Phòng cũ dày, 60 xã vẫn dưới 10 POI, 52 đơn vị chưa có điểm doanh nghiệp, Bạch Long Vĩ 0 POI. |
+
+Dùng `npm run build -- --sites1136` để phục hồi bản 11:36, `npm run build` để dùng bản này.
+
+## hp-sites-20261218-1136 · bản nội bộ trước
 
 144 điểm cơ sở tại 48/114 đơn vị. Thêm Đức Minh, Vincom Royal Island, V52 và kho CFS Maersk từ OSM (© OpenStreetMap contributors, ODbL 1.0). Tệp sites-cdla.geojson riêng có thêm khu nhà xưởng Huazhong từ Meta, Overture Maps Foundation (CDLA-Permissive-2.0). Hồ sơ HEZA ghi nhận Fu Ming thuê một phần khu đất. Chưa xác minh hoạt động hiện tại. Không dùng để đếm pháp nhân.
 
