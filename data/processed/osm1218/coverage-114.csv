@@ -1,0 +1,115 @@
+﻿ward_code,name,kind,poi_before,poi_after,poi_added,food_before,food_after,retail_before,retail_after,education_before,education_after,health_before,health_after,finance_before,finance_after,lodging_before,lodging_after,transport_before,transport_after,public_before,public_after,other_before,other_after,businesses_before,businesses_after,businesses_added,note
+10507,Phường Thành Đông,Phường,26,32,6,7,8,0,0,3,3,2,2,1,1,0,1,9,10,2,3,2,4,2,7,5,
+10525,Phường Hải Dương,Phường,31,39,8,6,6,2,2,3,3,3,3,4,5,1,1,2,3,6,9,4,7,1,7,6,
+10532,Phường Lê Thanh Nghị,Phường,46,55,9,10,10,5,5,11,11,6,6,2,2,2,4,1,1,1,2,8,14,1,7,6,
+10537,Phường Tân Hưng,Phường,9,10,1,0,0,1,1,3,3,1,1,0,0,0,0,0,0,0,1,4,4,0,1,1,
+10543,Phường Việt Hòa,Phường,11,15,4,0,0,1,1,3,3,0,0,2,2,0,0,2,4,1,3,2,2,3,7,4,
+10546,Phường Chí Linh,Phường,14,20,6,0,0,2,2,4,4,0,0,0,0,0,0,6,11,2,3,0,0,3,5,2,
+10549,Phường Chu Văn An,Phường,51,76,25,4,4,7,7,12,13,4,5,9,13,0,0,7,14,3,9,5,11,2,12,10,
+10552,Phường Nguyễn Trãi,Phường,5,8,3,0,0,0,0,4,4,0,0,0,1,0,0,1,1,0,2,0,0,0,0,0,Ít điểm tiện ích trên OSM; OSM chưa có cơ sở doanh nghiệp có tên đạt tiêu chí
+10570,Phường Trần Hưng Đạo,Phường,8,15,7,1,1,1,1,4,4,0,0,0,0,0,0,1,4,0,3,1,2,2,4,2,
+10573,Phường Trần Nhân Tông,Phường,14,22,8,3,4,3,3,3,3,0,0,1,1,0,0,3,5,0,0,1,6,1,5,4,
+10603,Phường Lê Đại Hành,Phường,6,7,1,0,0,0,0,1,1,0,0,0,0,0,0,3,4,0,0,2,2,0,0,0,Ít điểm tiện ích trên OSM; OSM chưa có cơ sở doanh nghiệp có tên đạt tiêu chí
+10606,Xã Nam Sách,Xã,9,10,1,1,1,0,0,2,2,1,1,1,1,0,0,3,3,1,2,0,0,1,2,1,
+10615,Xã Hợp Tiến,Xã,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,Ít điểm tiện ích trên OSM; OSM chưa có cơ sở doanh nghiệp có tên đạt tiêu chí
+10633,Xã Trần Phú,Xã,5,8,3,0,0,0,0,1,1,0,1,0,0,0,0,4,5,0,0,0,1,1,3,2,Ít điểm tiện ích trên OSM
+10642,Xã Thái Tân,Xã,3,3,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,2,2,0,0,0,Ít điểm tiện ích trên OSM; OSM chưa có cơ sở doanh nghiệp có tên đạt tiêu chí
+10645,Xã An Phú,Xã,8,8,0,0,0,1,1,2,2,1,1,0,0,0,0,1,1,3,3,0,0,0,0,0,Ít điểm tiện ích trên OSM; OSM chưa có cơ sở doanh nghiệp có tên đạt tiêu chí
+10660,Phường Ái Quốc,Phường,13,21,8,0,0,0,0,8,9,0,0,0,0,0,0,4,4,1,7,0,1,1,2,1,
+10675,Phường Kinh Môn,Phường,1,2,1,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,1,0,0,0,Ít điểm tiện ích trên OSM; OSM chưa có cơ sở doanh nghiệp có tên đạt tiêu chí
+10678,Phường Bắc An Phụ,Phường,1,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,1,1,0,0,0,Ít điểm tiện ích trên OSM; OSM chưa có cơ sở doanh nghiệp có tên đạt tiêu chí
+10705,Xã Nam An Phụ,Xã,6,8,2,2,2,0,0,1,1,1,1,0,0,0,0,0,2,0,0,2,2,1,1,0,Ít điểm tiện ích trên OSM
+10714,Phường Nhị Chiểu,Phường,2,3,1,0,0,0,0,2,2,0,0,0,0,0,0,0,0,0,1,0,0,2,3,1,Ít điểm tiện ích trên OSM
+10726,Phường Phạm Sư Mạnh,Phường,2,2,0,0,0,0,0,0,0,1,1,0,0,1,1,0,0,0,0,0,0,1,1,0,Ít điểm tiện ích trên OSM
+10729,Phường Trần Liễu,Phường,2,2,0,1,1,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,Ít điểm tiện ích trên OSM; OSM chưa có cơ sở doanh nghiệp có tên đạt tiêu chí
+10744,Phường Nguyễn Đại Năng,Phường,4,5,1,2,2,0,0,1,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,0,Ít điểm tiện ích trên OSM; OSM chưa có cơ sở doanh nghiệp có tên đạt tiêu chí
+10750,Xã Phú Thái,Xã,5,9,4,0,0,0,0,0,0,1,1,1,1,0,0,3,7,0,0,0,0,0,0,0,Ít điểm tiện ích trên OSM; OSM chưa có cơ sở doanh nghiệp có tên đạt tiêu chí
+10756,Xã Lai Khê,Xã,4,8,4,0,0,1,1,0,0,0,0,0,0,0,0,3,7,0,0,0,0,0,2,2,Ít điểm tiện ích trên OSM
+10792,Xã An Thành,Xã,1,2,1,1,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,Ít điểm tiện ích trên OSM; OSM chưa có cơ sở doanh nghiệp có tên đạt tiêu chí
+10804,Xã Kim Thành,Xã,3,8,5,0,0,1,1,0,0,0,0,0,0,0,0,0,0,1,5,1,2,0,0,0,Ít điểm tiện ích trên OSM; OSM chưa có cơ sở doanh nghiệp có tên đạt tiêu chí
+10813,Xã Thanh Hà,Xã,17,23,6,0,0,1,1,8,8,1,1,0,0,0,0,3,4,3,7,1,2,0,0,0,OSM chưa có cơ sở doanh nghiệp có tên đạt tiêu chí
+10816,Xã Hà Bắc,Xã,10,10,0,2,2,0,0,4,4,1,1,0,0,0,0,0,0,0,0,3,3,1,1,0,
+10837,Phường Nam Đồng,Phường,12,22,10,1,1,1,1,7,7,0,0,0,0,0,0,2,2,1,10,0,1,0,0,0,OSM chưa có cơ sở doanh nghiệp có tên đạt tiêu chí
+10843,Xã Hà Nam,Xã,1,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,1,1,0,0,0,Ít điểm tiện ích trên OSM; OSM chưa có cơ sở doanh nghiệp có tên đạt tiêu chí
+10846,Xã Hà Tây,Xã,8,15,7,0,0,0,0,4,4,1,1,0,0,0,0,0,0,3,8,0,2,0,0,0,OSM chưa có cơ sở doanh nghiệp có tên đạt tiêu chí
+10882,Xã Hà Đông,Xã,19,21,2,0,0,2,2,3,3,2,2,0,0,0,0,6,8,5,5,1,1,0,1,1,
+10888,Xã Cẩm Giang,Xã,7,7,0,2,2,0,0,3,3,0,0,0,0,0,0,2,2,0,0,0,0,0,0,0,Ít điểm tiện ích trên OSM; OSM chưa có cơ sở doanh nghiệp có tên đạt tiêu chí
+10891,Phường Tứ Minh,Phường,6,8,2,0,0,0,0,3,4,0,0,0,0,0,0,2,2,1,1,0,1,1,3,2,Ít điểm tiện ích trên OSM
+10903,Xã Cẩm Giàng,Xã,8,9,1,0,0,0,0,4,4,0,0,0,0,0,0,0,0,0,1,4,4,1,2,1,Ít điểm tiện ích trên OSM
+10909,Xã Tuệ Tĩnh,Xã,13,20,7,0,0,2,2,6,6,0,0,0,0,0,0,0,0,2,9,3,3,1,2,1,
+10930,Xã Mao Điền,Xã,6,10,4,0,0,1,1,0,0,1,1,0,0,0,0,3,7,1,1,0,0,1,3,2,
+10945,Xã Kẻ Sặt,Xã,5,5,0,0,0,0,0,2,2,0,0,0,0,0,0,3,3,0,0,0,0,0,0,0,Ít điểm tiện ích trên OSM; OSM chưa có cơ sở doanh nghiệp có tên đạt tiêu chí
+10966,Xã Bình Giang,Xã,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,0,Ít điểm tiện ích trên OSM
+10972,Xã Đường An,Xã,5,5,0,0,0,0,0,2,2,1,1,0,0,0,0,1,1,0,0,1,1,0,0,0,Ít điểm tiện ích trên OSM; OSM chưa có cơ sở doanh nghiệp có tên đạt tiêu chí
+10993,Xã Thượng Hồng,Xã,3,3,0,1,1,0,0,0,0,1,1,0,0,0,0,0,0,0,0,1,1,0,0,0,Ít điểm tiện ích trên OSM; OSM chưa có cơ sở doanh nghiệp có tên đạt tiêu chí
+10999,Xã Gia Lộc,Xã,9,17,8,3,5,1,1,4,4,1,1,0,0,0,0,0,3,0,0,0,3,0,1,1,
+11002,Phường Thạch Khôi,Phường,9,9,0,0,0,1,1,4,4,2,2,0,0,0,0,0,0,1,1,1,1,0,0,0,Ít điểm tiện ích trên OSM; OSM chưa có cơ sở doanh nghiệp có tên đạt tiêu chí
+11020,Xã Yết Kiêu,Xã,2,2,0,0,0,0,0,2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,Ít điểm tiện ích trên OSM; OSM chưa có cơ sở doanh nghiệp có tên đạt tiêu chí
+11050,Xã Gia Phúc,Xã,5,10,5,1,1,1,1,3,3,0,0,0,0,0,0,0,4,0,0,0,1,1,1,0,
+11065,Xã Trường Tân,Xã,7,8,1,2,2,0,0,3,3,1,1,0,1,0,0,0,0,0,0,1,1,0,0,0,Ít điểm tiện ích trên OSM; OSM chưa có cơ sở doanh nghiệp có tên đạt tiêu chí
+11074,Xã Tứ Kỳ,Xã,4,7,3,0,0,0,0,2,2,1,1,0,0,0,0,1,2,0,1,0,1,1,1,0,Ít điểm tiện ích trên OSM
+11086,Xã Đại Sơn,Xã,2,2,0,0,0,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,Ít điểm tiện ích trên OSM
+11113,Xã Tân Kỳ,Xã,9,9,0,2,2,0,0,3,3,0,0,0,0,0,0,0,0,1,1,3,3,0,0,0,Ít điểm tiện ích trên OSM; OSM chưa có cơ sở doanh nghiệp có tên đạt tiêu chí
+11131,Xã Chí Minh,Xã,9,10,1,1,1,0,0,2,2,0,0,0,0,1,1,3,4,1,1,1,1,0,0,0,OSM chưa có cơ sở doanh nghiệp có tên đạt tiêu chí
+11140,Xã Lạc Phượng,Xã,8,8,0,4,4,0,0,2,2,1,1,0,0,0,0,0,0,1,1,0,0,0,0,0,Ít điểm tiện ích trên OSM; OSM chưa có cơ sở doanh nghiệp có tên đạt tiêu chí
+11146,Xã Nguyên Giáp,Xã,6,8,2,1,1,0,0,1,1,0,0,0,0,0,0,2,3,0,0,2,3,1,1,0,Ít điểm tiện ích trên OSM
+11164,Xã Vĩnh Lại,Xã,1,1,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,Ít điểm tiện ích trên OSM; OSM chưa có cơ sở doanh nghiệp có tên đạt tiêu chí
+11167,Xã Tân An,Xã,1,1,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,1,1,0,Ít điểm tiện ích trên OSM
+11203,Xã Ninh Giang,Xã,2,2,0,0,0,0,0,0,0,1,1,0,0,0,0,1,1,0,0,0,0,1,1,0,Ít điểm tiện ích trên OSM
+11218,Xã Hồng Châu,Xã,3,5,2,1,1,0,0,1,1,0,0,0,0,0,0,0,0,0,1,1,2,0,0,0,Ít điểm tiện ích trên OSM; OSM chưa có cơ sở doanh nghiệp có tên đạt tiêu chí
+11224,Xã Khúc Thừa Dụ,Xã,4,4,0,1,1,0,0,0,0,2,2,0,0,0,0,0,0,0,0,1,1,0,0,0,Ít điểm tiện ích trên OSM; OSM chưa có cơ sở doanh nghiệp có tên đạt tiêu chí
+11239,Xã Thanh Miện,Xã,5,5,0,0,0,0,0,3,3,1,1,0,0,0,0,0,0,1,1,0,0,0,0,0,Ít điểm tiện ích trên OSM; OSM chưa có cơ sở doanh nghiệp có tên đạt tiêu chí
+11242,Xã Nguyễn Lương Bằng,Xã,1,1,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,2,1,Ít điểm tiện ích trên OSM
+11254,Xã Bắc Thanh Miện,Xã,3,3,0,1,1,0,0,1,1,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,Ít điểm tiện ích trên OSM; OSM chưa có cơ sở doanh nghiệp có tên đạt tiêu chí
+11257,Xã Hải Hưng,Xã,1,1,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,Ít điểm tiện ích trên OSM; OSM chưa có cơ sở doanh nghiệp có tên đạt tiêu chí
+11284,Xã Nam Thanh Miện,Xã,4,4,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,3,3,1,1,0,Ít điểm tiện ích trên OSM
+11311,Phường Hồng Bàng,Phường,268,367,99,96,104,14,14,24,28,9,10,26,30,20,22,38,52,9,18,32,89,8,46,38,
+11329,Phường Ngô Quyền,Phường,100,148,48,24,25,6,6,19,22,1,2,13,19,7,8,19,22,3,8,8,36,35,64,29,
+11359,Phường Gia Viên,Phường,267,357,90,79,85,29,29,21,28,14,17,27,38,21,22,27,31,16,26,33,81,9,45,36,
+11383,Phường Lê Chân,Phường,221,312,91,66,74,14,14,30,37,14,15,13,15,20,20,33,33,4,21,27,83,2,36,34,
+11407,Phường An Biên,Phường,96,124,28,13,14,8,8,22,25,7,7,3,3,5,6,32,36,3,10,3,15,3,14,11,
+11411,Phường Đông Hải,Phường,69,102,33,8,9,2,2,10,10,1,1,1,3,7,7,33,39,2,17,5,14,25,47,22,
+11413,Phường Hải An,Phường,108,138,30,14,14,9,9,32,33,12,14,5,7,5,5,20,20,4,18,7,18,3,15,12,
+11443,Phường Kiến An,Phường,83,97,14,17,17,3,3,9,10,3,3,2,3,1,1,37,41,1,5,10,14,1,9,8,
+11446,Phường Phù Liễn,Phường,50,62,12,6,6,2,2,6,6,3,3,0,0,0,0,30,31,1,5,2,9,0,1,1,
+11455,Phường Đồ Sơn,Phường,129,148,19,31,31,0,0,1,1,3,4,0,0,59,60,30,32,2,8,3,12,1,2,1,
+11473,Phường Bạch Đằng,Phường,20,26,6,1,1,0,0,0,0,0,0,0,0,1,1,15,15,0,6,3,3,3,5,2,
+11488,Phường Lưu Kiếm,Phường,6,11,5,0,1,0,0,0,0,0,0,0,0,1,1,4,6,0,1,1,2,0,4,4,
+11503,Xã Việt Khê,Xã,2,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,2,2,0,0,0,Ít điểm tiện ích trên OSM; OSM chưa có cơ sở doanh nghiệp có tên đạt tiêu chí
+11506,Phường Lê Ích Mộc,Phường,6,6,0,3,3,0,0,2,2,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,Ít điểm tiện ích trên OSM; OSM chưa có cơ sở doanh nghiệp có tên đạt tiêu chí
+11533,Phường Hòa Bình,Phường,16,16,0,1,1,0,0,4,4,0,0,0,0,0,0,5,5,0,0,6,6,0,1,1,
+11542,Phường Nam Triệu,Phường,3,6,3,0,0,1,1,0,0,0,0,0,0,0,0,2,3,0,0,0,2,2,4,2,Ít điểm tiện ích trên OSM
+11557,Phường Thiên Hương,Phường,2,4,2,1,1,0,0,0,0,0,0,0,0,0,0,1,3,0,0,0,0,2,4,2,Ít điểm tiện ích trên OSM
+11560,Phường Thủy Nguyên,Phường,85,111,26,4,4,6,6,8,9,2,2,1,1,1,2,29,35,19,29,15,23,1,5,4,
+11581,Phường An Dương,Phường,36,44,8,2,2,0,0,9,9,1,1,1,1,0,0,17,18,3,9,3,4,1,3,2,
+11593,Phường An Phong,Phường,9,11,2,3,3,0,0,3,3,0,0,0,0,0,0,0,1,1,2,2,2,5,8,3,
+11602,Phường Hồng An,Phường,31,38,7,3,3,0,0,5,5,0,0,0,3,0,0,23,24,0,0,0,3,1,5,4,
+11617,Phường An Hải,Phường,30,38,8,2,3,0,0,4,4,2,2,0,3,0,0,20,21,0,1,2,4,1,2,1,
+11629,Xã An Lão,Xã,16,20,4,1,1,1,1,1,1,1,1,0,0,0,0,10,10,0,0,2,6,0,1,1,
+11635,Xã An Trường,Xã,2,3,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,1,1,1,0,1,1,Ít điểm tiện ích trên OSM
+11647,Xã An Quang,Xã,11,16,5,1,1,1,1,0,0,0,0,0,0,0,0,9,13,0,1,0,0,1,1,0,
+11668,Xã An Khánh,Xã,11,12,1,0,0,0,0,2,2,0,0,0,0,0,0,9,10,0,0,0,0,0,0,0,OSM chưa có cơ sở doanh nghiệp có tên đạt tiêu chí
+11674,Xã An Hưng,Xã,3,3,0,0,0,0,0,0,0,0,0,0,0,0,0,2,2,0,0,1,1,0,0,0,Ít điểm tiện ích trên OSM; OSM chưa có cơ sở doanh nghiệp có tên đạt tiêu chí
+11680,Xã Kiến Thụy,Xã,14,21,7,1,1,1,1,0,0,1,1,0,0,0,0,8,8,1,7,2,3,0,0,0,OSM chưa có cơ sở doanh nghiệp có tên đạt tiêu chí
+11689,Phường Hưng Đạo,Phường,47,60,13,4,4,1,1,9,10,2,2,0,0,1,1,17,21,3,4,10,17,2,5,3,
+11692,Phường Dương Kinh,Phường,29,36,7,2,2,0,0,2,2,1,1,0,3,1,1,22,23,0,1,1,3,2,3,1,
+11713,Xã Nghi Dương,Xã,3,3,0,2,2,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,Ít điểm tiện ích trên OSM; OSM chưa có cơ sở doanh nghiệp có tên đạt tiêu chí
+11725,Xã Kiến Minh,Xã,6,6,0,3,3,0,0,0,0,0,0,0,0,0,0,3,3,0,0,0,0,0,0,0,Ít điểm tiện ích trên OSM; OSM chưa có cơ sở doanh nghiệp có tên đạt tiêu chí
+11728,Xã Kiến Hưng,Xã,14,16,2,1,1,0,0,4,4,0,0,0,0,0,0,8,9,0,1,1,1,0,0,0,OSM chưa có cơ sở doanh nghiệp có tên đạt tiêu chí
+11737,Phường Nam Đồ Sơn,Phường,10,10,0,1,1,0,0,4,4,0,0,0,0,0,0,2,2,0,0,3,3,0,0,0,OSM chưa có cơ sở doanh nghiệp có tên đạt tiêu chí
+11749,Xã Kiến Hải,Xã,2,4,2,0,0,1,1,0,0,1,1,0,0,0,0,0,0,0,2,0,0,0,0,0,Ít điểm tiện ích trên OSM; OSM chưa có cơ sở doanh nghiệp có tên đạt tiêu chí
+11755,Xã Tiên Lãng,Xã,12,15,3,0,0,0,0,0,0,1,1,0,1,0,0,10,11,0,1,1,1,0,1,1,
+11761,Xã Quyết Thắng,Xã,10,11,1,2,3,0,0,3,3,0,0,0,0,0,0,2,2,0,0,3,3,0,0,0,OSM chưa có cơ sở doanh nghiệp có tên đạt tiêu chí
+11779,Xã Tân Minh,Xã,19,22,3,1,1,0,0,0,0,1,1,0,0,0,0,17,20,0,0,0,0,0,0,0,OSM chưa có cơ sở doanh nghiệp có tên đạt tiêu chí
+11791,Xã Tiên Minh,Xã,7,7,0,0,0,0,0,3,3,0,0,0,0,0,0,0,0,1,1,3,3,0,0,0,Ít điểm tiện ích trên OSM; OSM chưa có cơ sở doanh nghiệp có tên đạt tiêu chí
+11806,Xã Chấn Hưng,Xã,9,9,0,3,3,1,1,3,3,0,0,0,0,0,0,0,0,0,0,2,2,0,0,0,Ít điểm tiện ích trên OSM; OSM chưa có cơ sở doanh nghiệp có tên đạt tiêu chí
+11809,Xã Hùng Thắng,Xã,3,4,1,0,0,0,0,1,1,0,0,0,0,0,0,0,1,0,0,2,2,0,0,0,Ít điểm tiện ích trên OSM; OSM chưa có cơ sở doanh nghiệp có tên đạt tiêu chí
+11824,Xã Vĩnh Bảo,Xã,23,29,6,3,3,0,0,0,0,1,1,0,0,0,0,16,21,1,2,2,2,0,0,0,OSM chưa có cơ sở doanh nghiệp có tên đạt tiêu chí
+11836,Xã Vĩnh Thịnh,Xã,5,6,1,1,1,0,0,3,3,0,0,0,1,0,0,0,0,0,0,1,1,0,1,1,Ít điểm tiện ích trên OSM
+11842,Xã Vĩnh Thuận,Xã,8,8,0,1,1,2,2,0,0,0,0,0,0,0,0,5,5,0,0,0,0,0,0,0,Ít điểm tiện ích trên OSM; OSM chưa có cơ sở doanh nghiệp có tên đạt tiêu chí
+11848,Xã Vĩnh Hòa,Xã,2,2,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,0,0,0,0,0,1,1,Ít điểm tiện ích trên OSM
+11875,Xã Vĩnh Hải,Xã,11,13,2,1,1,0,0,2,2,0,0,0,0,0,0,5,6,1,2,2,2,0,0,0,OSM chưa có cơ sở doanh nghiệp có tên đạt tiêu chí
+11887,Xã Vĩnh Am,Xã,8,14,6,0,0,0,0,3,3,1,1,0,0,0,0,2,2,2,8,0,0,0,1,1,
+11911,Xã Nguyễn Bỉnh Khiêm,Xã,4,7,3,0,0,2,2,1,1,0,0,0,0,0,0,1,1,0,3,0,0,0,0,0,Ít điểm tiện ích trên OSM; OSM chưa có cơ sở doanh nghiệp có tên đạt tiêu chí
+11914,Đặc khu Cát Hải,Đặc khu,366,474,108,108,121,29,29,13,14,10,12,3,5,126,139,42,58,4,12,31,84,1,11,10,
+11948,Đặc khu Bạch Long Vĩ,Đặc khu,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,OSM chưa có điểm tiện ích đạt tiêu chí; OSM chưa có cơ sở doanh nghiệp có tên đạt tiêu chí

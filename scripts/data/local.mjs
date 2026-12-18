@@ -13,6 +13,84 @@ export const expanded=base+'coverage1011/';
 export const sites1043=base+'sites1043/';
 export const sites1136=base+'sites1136/';
 export const expand17=base+'expand17/';
+export const osm1218=base+'osm1218/';
+// OSM Overpass supplement 18/12 on top of sites1136: append-only POI and business points.
+export function check1218(dir=osm1218){
+  const m=json(dir+'manifest.json'),prior=json(sites1136+'manifest.json'),spec=normalize(m),old=normalize(prior);
+  assert.equal(m.revision.id,'hp-osm-20261218-1218');
+  assert.equal(m.distribution,'internal_only');
+  assert.equal(m.profile,'hp-local-2');
+  assert.equal(m.revision.parent,'e7f1aa9c6d0af7a4cc5cac7d76b8c8364170ac93f45436682ae47c7410ec86eb');
+  assert.equal(m.revision.parent,sha(sites1136+'manifest.json'));
+  assert.equal(sha(dir+'CDLA-Permissive-2.0.txt'),prior.revision.license_sha256);
+  for(const id of ['province','wards','population','roads'])assert.deepEqual(m.layers[id],prior.layers[id]);
+  assert.deepEqual(m.layers.poi.review,prior.layers.poi.review);
+  assert.deepEqual(m.layers.businesses.review,prior.layers.businesses.review);
+  for(const item of catalog(m)){
+    assert.equal(sha(dir+item.file),item.sha256,item.file);
+    if(item.bytes!==undefined)assert.equal(read(dir+item.file).length,item.bytes,item.file);
+  }
+  assert.equal(sha(dir+'coverage-114.csv'),m.revision.sites.coverage_sha256);
+  const src=m.sources.OSM_OVERPASS_1218;
+  assert(src&&src.license==='ODbL-1.0'&&src.attribution==='© OpenStreetMap contributors'&&src.osm_base_max);
+  for(const id of ['poi','businesses'])assert(m.layers[id].source_ids.includes('OSM_OVERPASS_1218'));
+  const wards=json(dir+'wards.geojson').features,[W,S,E,N]=m.bounds;
+  assert.equal(wards.length,114);
+  const pii=/^(phone|email|fax|contact|website|mobile|opening_hours|owner|person|user|uid)/i;
+  const data={};
+  for(const [id,l,p0] of [['poi',spec.poi,old.poi],['companies',spec.companies,old.companies]]){
+    const index=data[id]=new Map();
+    for(const [part,prev] of [[l,p0],[l.review,p0.review]]){
+      const before=json(sites1136+prev.file).features,after=json(dir+part.file).features;
+      assert.deepEqual(after.slice(0,before.length),before,'prefix '+part.file);
+      assert.equal(after.length,part===l?(id==='poi'?l.osm_count:l.core_count):part.count);
+      for(const [i,f] of after.entries()){
+        assert(!index.has(f.id),'duplicate '+f.id);index.set(f.id,f);
+        if(i<before.length)continue;
+        const p=f.properties,xy=f.geometry.coordinates;
+        assert(f.geometry.type==='Point'&&xy.length===2&&xy.every(Number.isFinite),f.id);
+        assert(xy[0]>=W&&xy[0]<=E&&xy[1]>=S&&xy[1]<=N,'bbox '+f.id);
+        assert(/^(node|way|relation)\/\d+$/.test(f.id)&&p.osm_url==='https://www.openstreetmap.org/'+f.id,f.id);
+        assert.deepEqual(wards.filter(w=>intersects(xy,w.geometry)).map(w=>w.id),[p.ward_code],f.id);
+        assert(typeof p.ward_code==='string'&&p.source==='OpenStreetMap'&&p.source_id==='OSM_OVERPASS_1218'&&p.source_license==='ODbL-1.0');
+        assert(['osm_node','osm_polygon_center'].includes(p.coordinate_method)||(id==='companies'&&p.related_poi_id),f.id);
+        assert(!Object.keys(p).some(k=>pii.test(k)),'PII key '+f.id);
+        assert(!Object.values(p).some(v=>typeof v==='string'&&(/[\w.+-]+@[\w-]+\.[\w.]+/.test(v)||/(\+84|\b0)\d[\d .]{7,}\d/.test(v))),'PII value '+f.id);
+        if(id==='poi')assert(!p.verification&&p.category&&(p.name||p.unnamed),f.id);
+        else assert(p.name&&p.verification==='osm_candidate'&&p.operating_status==='unknown'&&p.category&&p.position_note,f.id);
+      }
+    }
+    assert.equal(index.size,l.count);
+  }
+  const links=new Set(),categories={},stats={};
+  for(const w of wards)stats[w.id]={poi:0,osm_poi:0,overture_review:0,businesses:null,linked_poi:0};
+  for(const {properties:p} of data.poi.values()){
+    const row=stats[p.ward_code];row.poi++;row[p.review_only?'overture_review':'osm_poi']++;
+    categories[p.category]=(categories[p.category]||0)+1;
+  }
+  assert.deepEqual(categories,spec.poi.categories);
+  for(const f of data.companies.values()){
+    const p=f.properties,ref=p.existing_poi_id||p.related_poi_id;
+    const row=stats[p.ward_code];row.businesses=(row.businesses||0)+1;
+    if(!ref)continue;
+    const poi=data.poi.get(ref);
+    assert(poi&&!links.has(ref)&&poi.properties.ward_code===p.ward_code,f.id);
+    if(p.source_id==='OSM_OVERPASS_1218')assert.deepEqual(poi.geometry.coordinates,f.geometry.coordinates);
+    links.add(ref);row.linked_poi++;
+  }
+  for(const [code,t] of Object.entries(stats)){
+    t.combined_unique=t.poi+(t.businesses||0)-t.linked_poi;
+    for(const [key,value] of Object.entries(t))assert.equal(m.coverage_by_ward[code][key],value,code+':'+key);
+  }
+  assert.equal(links.size,spec.companies.linkedPoi);
+  const combined=data.poi.size+data.companies.size-links.size;
+  assert.equal(combined,m.revision.sites.combined_unique);
+  const wardsWith=map=>new Set([...map.values()].map(f=>f.properties.ward_code)).size;
+  assert.equal(wardsWith(data.companies),m.revision.sites.wards_after);
+  assert.equal(wardsWith(data.poi),m.revision.poi.wards_after);
+  return {revision:m.revision.id,poi:data.poi.size,businesses:data.companies.size,linked:links.size,combined,
+    wards_poi:wardsWith(data.poi),wards_businesses:wardsWith(data.companies)};
+}
 export function checkExpand17(dir=expand17){
   const m=json(dir+'manifest.json'),prior=json(sites1136+'manifest.json'),spec=normalize(m);
   assert.equal(m.revision.id,'hp-expand-20261218-17');
@@ -320,6 +398,16 @@ if(import.meta.main){
     if(existsSync(sites1043+'manifest.json'))console.log(checkSites());
     if(existsSync(sites1136+'manifest.json'))console.log(check1136());
     if(existsSync(expand17+'manifest.json'))console.log(checkExpand17());
+    if(existsSync(osm1218+'manifest.json'))console.log(check1218());
   }
-  else console.log('No local release, pilot only');
+  else {
+    // Clean checkout: data/processed/local and data/staging are not tracked, but the release that
+    // scripts/build.mjs publishes is. Check it (and its road overview) instead of only the pilot.
+    console.log('No local release; checking tracked release');
+    if(existsSync(osm1218+'manifest.json'))console.log(check1218());
+    else if(existsSync(expand17+'manifest.json'))console.log(checkExpand17());
+    else if(existsSync(sites1136+'manifest.json'))console.log(check1136());
+    const {checkOverview,overview}=await import('./roads-overview.mjs');
+    if(existsSync(overview+'manifest.json'))console.log('Road overview',checkOverview());
+  }
 }

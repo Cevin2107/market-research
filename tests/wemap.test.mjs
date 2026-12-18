@@ -12,8 +12,8 @@ const layers = Object.fromEntries(ids.map(id => {
 const visible = Object.fromEntries(ids.map(id => [id, true]))
 const state = { layers, visible, metric: 'population', breaks: thresholds.population, selection: null }
 
-async function setup(t, { token = 'unit-test', mode, supported = true, network = true, fail, insets, invalidMap = false } = {}) {
-  const assets = [], status = [], errors = [], picks = [], camera = [], controls = []
+async function setup(t, { token = 'unit-test', mode, supported = true, network = true, fail, insets, invalidMap = false, basemap } = {}) {
+  const assets = [], status = [], errors = [], picks = [], camera = [], controls = [], bases = [], swaps = []
   const sources = new Map(), styles = new Map(), events = new Map(), order = []
   let removed = 0, options, square
   globalThis.document = {
@@ -41,6 +41,8 @@ async function setup(t, { token = 'unit-test', mode, supported = true, network =
       order.splice(before ? order.indexOf(before) : order.length, 0, spec.id)
     },
     addImage(id, image) { square = image },
+    // A full style swap drops every custom source, layer and image, as the SDK does.
+    setStyle(style, opts) { swaps.push([style, opts]); sources.clear(); styles.clear(); order.length = 0; square = undefined },
     hasImage: () => !!square,
     setLayoutProperty(id, k, v) { styles.get(id).layout[k] = v },
     setPaintProperty(id, k, v) { styles.get(id).paint[k] = v },
@@ -56,7 +58,7 @@ async function setup(t, { token = 'unit-test', mode, supported = true, network =
     Map: invalidMap ? {} : class { constructor(config) { options = config; return map } }
   }
   const { createMap } = await import('../src/wemap.js?' + encodeURIComponent(t.name))
-  const adapter = createMap({ token, mode, container: {}, insets, onStatus: s => status.push(s),
+  const adapter = createMap({ token, mode, basemap, container: {}, insets, onStatus: s => status.push(s), onBasemap: e => bases.push(e),
     onLayerError: id => errors.push(id), onSelect: (id, hits) => picks.push([id, hits]) })
   t.after(() => {
     adapter.destroy()
@@ -64,7 +66,7 @@ async function setup(t, { token = 'unit-test', mode, supported = true, network =
     delete globalThis.document
   })
   const emit = (type, value = {}) => events.get(type)?.(value)
-  return { adapter, events, emit, camera, errors, sources, styles, map, picks, order, assets, status, controls,
+  return { adapter, events, emit, camera, errors, sources, styles, map, picks, order, assets, status, controls, bases, swaps,
     options: () => options, removed: () => removed }
 }
 
@@ -355,6 +357,12 @@ test('all statuses have six switches, no renderer picker or manual credential co
     const markup=layerPanel(s)+notice(status)+sources(s)
     assert.equal((markup.match(/role="switch"/g)||[]).length,6)
     assert.doesNotMatch(markup,/data-act="(?:basemap|help|sdk-local|sdk-preview|restore-base)"|browser-credential|connection-mode/)
+    // The base style picker is always labelled; it is usable only on a keyed WeMap style.
+    assert.match(markup,/<legend>Bản đồ nền WeMap<\/legend>/)
+    const radios=markup.match(/<input type="radio" name="basemap"[^>]*>/g)
+    assert.equal(radios.length,6)
+    assert.ok(radios.every(r=>/disabled/.test(r)))
+    assert.match(markup,status==='ready-local'?/Chưa cấu hình khóa WeMap/:status==='ready'?/nền WeMap mặc định/:/GeoJSON/)
     if(status==='ready')assert.equal(notice(status),'')
     else if(!['checking','loading','ready-local'].includes(status))assert.match(notice(status),/GeoJSON/)
   }
@@ -383,10 +391,11 @@ for (const mode of ['local','provider']) {
       assert.equal(vis('population'),'visible')
     }
     const delayed={...layers,province:undefined}
+    // Without province.geojson the city outline is still drawn from the wards' outer edges.
     next(true,true,delayed);await tick();h.emit('load')
-    assert.equal(vis('province'),undefined)
+    assert.equal(vis('province'),'visible')
     assert.equal(vis('boundaries'),'visible')
-    assert.equal(vis('ward-exterior'),'visible')
+    assert.equal(vis('ward-exterior'),'none')
     next(true,true);check(true,true,false)
     const linework=h.sources.get('hp-ward-lines').data
     assert.equal(h.sources.get('hp-wards').data,layers.wards)
@@ -400,7 +409,7 @@ for (const mode of ['local','provider']) {
       assert.equal(vis('wards'),w?'visible':'none')
       for(const id of ['main','poi','companies'])assert.equal(vis(id),'visible')
     }
-    next(true,true,delayed);check(false,true,true)
+    next(true,true,delayed);check(true,true,false)
     next(true,false);check(true,false,false)
     const island=layers.wards.features.find(f=>f.id==='11948')
     assert.ok(island);next(false,false,layers,island);check(false,false,false)
@@ -416,3 +425,157 @@ for (const mode of ['local','provider']) {
     assert.deepEqual(h.errors,[])
   })
 }
+
+test('selected point gets a highlight above clusters, hidden with its layer or when cleared', async t => {
+  const h = await setup(t)
+  await tick()
+  h.emit('load')
+  h.adapter.update(state)
+  assert.equal(h.sources.has('hp-picked'), false)
+  const feature = layers.poi.features[0]
+  h.adapter.update({ ...state, picked: { id: 'poi', feature } })
+  assert.deepEqual(h.sources.get('hp-picked').data.features[0].geometry, feature.geometry)
+  assert.equal(h.sources.get('hp-picked').data.features[0].properties.kind, 'poi')
+  assert.deepEqual(h.order.slice(-3), ['hp-picked-halo', 'hp-picked-ring', 'hp-picked'])
+  assert.equal(h.styles.get('hp-picked').layout.visibility, 'visible')
+  h.adapter.update({ ...state, visible: { ...visible, poi: false }, picked: { id: 'poi', feature } })
+  assert.equal(h.styles.get('hp-picked').layout.visibility, 'none')
+  const site = layers.companies.features[0]
+  h.adapter.update({ ...state, picked: { id: 'companies', feature: site } })
+  assert.equal(h.sources.get('hp-picked').data.features[0].properties.kind, 'companies')
+  assert.equal(h.styles.get('hp-picked-halo').layout.visibility, 'visible')
+  h.adapter.update({ ...state, picked: null })
+  assert.equal(h.styles.get('hp-picked').layout.visibility, 'none')
+  assert.deepEqual(h.errors, [])
+})
+
+test('city-wide main roads render below ward roads and follow the roads switch', async t => {
+  const h = await setup(t)
+  await tick()
+  h.emit('load')
+  const roadsMain = { type: 'FeatureCollection', features: layers.roads.features.slice(0, 3) }
+  h.adapter.update({ ...state, layers: { ...layers, roadsMain } })
+  assert.equal(h.sources.get('hp-roadsMain').data, roadsMain)
+  assert.ok(h.order.indexOf('hp-overview') < h.order.indexOf('hp-side'))
+  assert.ok(h.order.indexOf('hp-overview') < h.order.indexOf('hp-main'))
+  assert.equal(h.styles.get('hp-overview').layout.visibility, 'visible')
+  h.adapter.update({ ...state, visible: { ...visible, roads: false }, layers: { ...layers, roadsMain } })
+  assert.equal(h.styles.get('hp-overview').layout.visibility, 'none')
+  assert.deepEqual(h.errors, [])
+})
+
+// Base style switching (contract only, synthetic styles; WeMap live not contacted).
+function styleServer(t, statuses = {}) {
+  const asked = []
+  t.mock.method(globalThis, 'fetch', async url => {
+    const id = url.pathname.split('/')[3]
+    asked.push(id)
+    if (statuses[id]) return { ok: false, status: statuses[id] }
+    return { ok: true, status: 200, json: async () => ({ version: 8, center: [0, 0], zoom: 2,
+      sources: { base: { type: 'vector', url: 'https://apis.wemap.asia/v2/tiles/' + id } },
+      layers: [{ id: 'road-label', type: 'symbol', layout: { 'text-font': [id + ' Regular'] } }] }) }
+  })
+  return asked
+}
+
+test('switching base style re-adds every project layer in order and keeps the camera', async t => {
+  const asked = styleServer(t)
+  const h = await setup(t, { mode: 'rest' })
+  await tick()
+  h.emit('load')
+  h.adapter.update({ ...state, picked: { id: 'poi', feature: layers.poi.features[0] } })
+  const before = [...h.order], sourcesBefore = [...h.sources.keys()].sort(), moves = h.camera.length
+  assert.ok(before.includes('hp-picked') && h.map.hasImage('hp-square'))
+  assert.deepEqual(h.adapter.basemap(), { id: 'osm-bright', available: true, switching: false })
+  assert.equal(await h.adapter.setBasemap('tomtom-night'), true)
+  assert.deepEqual(asked, ['osm-bright', 'tomtom-night'])
+  const [style, opts] = h.swaps[0]
+  assert.equal(opts.diff, false)
+  assert.equal(style.center, undefined)
+  assert.equal(style.zoom, undefined)
+  // Updates while the new style loads wait for style.load, then everything comes back.
+  h.adapter.update({ ...state, picked: { id: 'poi', feature: layers.poi.features[0] } })
+  assert.equal(h.order.length, 0)
+  h.emit('style.load')
+  assert.deepEqual(h.order, before)
+  assert.deepEqual([...h.sources.keys()].sort(), sourcesBefore)
+  assert.ok(h.map.hasImage('hp-square'))
+  assert.equal(h.styles.get('hp-picked').layout.visibility, 'visible')
+  assert.equal(h.camera.length, moves)
+  assert.equal(h.removed(), 0)
+  assert.deepEqual(h.bases.map(b => b.status), ['ready', 'switching', 'ready'])
+  assert.equal(h.adapter.basemap().id, 'tomtom-night')
+})
+
+test('a failing or denied base style keeps the previous one and the project layers', async t => {
+  styleServer(t, { carto: 404, tomtom: 403 })
+  const h = await setup(t, { mode: 'rest' })
+  await tick()
+  h.emit('load')
+  h.adapter.update(state)
+  const before = [...h.order]
+  assert.equal(await h.adapter.setBasemap('carto'), false)
+  assert.equal(await h.adapter.setBasemap('tomtom'), false)
+  assert.equal(h.swaps.length, 0)
+  assert.deepEqual(h.order, before)
+  assert.deepEqual(h.bases.slice(-4).map(b => [b.status, b.id, b.failed]), [
+    ['switching', 'carto', undefined], ['error', 'osm-bright', 'carto'],
+    ['switching', 'tomtom', undefined], ['denied', 'osm-bright', 'tomtom']])
+  // A missing tile (osm-liberty's third-party relief raster 404s) while loading is not a style failure.
+  await h.adapter.setBasemap('osm-liberty')
+  const previous = h.options().style
+  h.emit('error', { error: { status: 404 }, tile: {}, sourceId: 'natural_earth_shaded_relief' })
+  assert.equal(h.swaps.length, 1)
+  // The style itself fails while loading: swap back to the previous style object.
+  h.emit('error', { error: { status: 404 } })
+  assert.equal(h.swaps.length, 2)
+  assert.equal(h.swaps[1][0], previous)
+  h.emit('style.load')
+  assert.deepEqual(h.order, before)
+  assert.equal(h.adapter.basemap().id, 'osm-bright')
+  assert.deepEqual(h.bases.at(-1), { status: 'error', id: 'osm-bright', failed: 'osm-liberty' })
+  assert.equal(h.removed(), 0)
+  assert.equal(h.status.at(-1), 'ready')
+})
+
+test('remembered base style is fetched first and falls back to the default when missing', async t => {
+  const asked = styleServer(t, { carto: 404 })
+  const h = await setup(t, { mode: 'rest', basemap: 'carto' })
+  await tick()
+  assert.deepEqual(asked, ['carto', 'osm-bright'])
+  assert.ok(h.options().style)
+  assert.equal(h.options().style.center, undefined)
+  h.emit('load')
+  assert.equal(h.adapter.basemap().id, 'osm-bright')
+  assert.equal(h.bases[0].failed, 'carto')
+})
+
+test('no key or local style: base switching is unavailable; destroy removes the style listener', async t => {
+  const asked = styleServer(t)
+  const h = await setup(t, { mode: 'local' })
+  await tick()
+  h.emit('load')
+  assert.equal(h.adapter.basemap().available, false)
+  assert.equal(await h.adapter.setBasemap('tomtom-night'), false)
+  assert.deepEqual(asked, [])
+  assert.deepEqual(h.bases, [{ status: 'unavailable', id: undefined }])
+  assert.ok(h.events.has('style.load'))
+  h.adapter.destroy()
+  assert.equal(h.events.size, 0)
+  assert.equal(await h.adapter.setBasemap('osm-bright'), false)
+})
+
+test('after start, base tile errors never stop WeMap or swap the chosen style back', async t => {
+  const h = await setup(t, { mode: 'provider' })
+  await tick()
+  h.emit('load')
+  h.adapter.update(state)
+  const before = [...h.order], status = h.status.length
+  h.emit('error', { tile: {}, error: { status: 404 }, sourceId: 'openmaptiles' })
+  h.emit('error', { tile: {}, error: { status: 503 } })
+  h.emit('error', { error: { message: 'sprite' } })
+  assert.equal(h.removed(), 0)
+  assert.equal(h.status.length, status)
+  assert.deepEqual(h.order, before)
+  assert.deepEqual(h.errors, [])
+})

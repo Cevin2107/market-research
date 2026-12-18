@@ -46,16 +46,19 @@ function polygon(f) {
   }
   return {f,path,l,r,t,b,anchor:insideLabel(polys)};
 }
+// Three tiers: main roads, branch streets, and alleys/footpaths (ngõ, ngách).
+export const roadTier=p=>/^(motorway|trunk|primary|secondary|tertiary)(?:_link)?$/.test(p.highway)?'main':
+  p.is_alley||/^(footway|path|steps|track|cycleway|pedestrian)$/.test(p.highway)?'alley':'minor';
 function lines(collection){
-  const main=new Path2D(),minor=new Path2D();
+  const tiers={main:new Path2D(),minor:new Path2D(),alley:new Path2D()};
   for(const {geometry:g,properties:p} of collection.features){
-    const path=/^(motorway|trunk|primary|secondary|tertiary)(?:_link)?$/.test(p.highway)?main:minor;
+    const path=tiers[roadTier(p)];
     for(const line of g.type==='LineString'?[g.coordinates]:g.coordinates){
       path.moveTo(...project(line[0]));
       for(let i=1;i<line.length;i++)path.lineTo(...project(line[i]));
     }
   }
-  return {main,minor};
+  return tiers;
 }
 
 export function createPreview({canvas,onSelect,insets=()=>({})}){
@@ -127,7 +130,7 @@ export function createPreview({canvas,onSelect,insets=()=>({})}){
     }
     ctx.lineWidth=1;ctx.strokeStyle='#d8e9ef';ctx.stroke();
   }
-  function paintAdministrative(k=cam.k){
+  function paintAdministrative(k=cam.k,halo=false){
     const {city,wards,showCity,showShared,showExterior}=administrativeStrokes(state.layers,state.visible);
     ctx.lineJoin='round';ctx.lineCap='butt';
     function draw(fc,kind,ink){
@@ -139,7 +142,10 @@ export function createPreview({canvas,onSelect,insets=()=>({})}){
         }
         return [f.properties.kind,path];
       })));
-      if(paths.has(kind))stroke(paths.get(kind),ink.color,ink.width,k);
+      if(!paths.has(kind))return;
+      // Over roads, a thin white casing keeps boundaries distinct from slate road lines.
+      if(halo)stroke(paths.get(kind),'#ffffff',ink.width+2.5,k);
+      stroke(paths.get(kind),ink.color,ink.width,k);
     }
     if(showShared)draw(wards,'shared',administrativeInk.ward);
     if(showExterior)draw(wards,'exterior',administrativeInk.ward);
@@ -151,8 +157,10 @@ export function createPreview({canvas,onSelect,insets=()=>({})}){
     const city = l.province?.features[0];
     transform();
     if(v.province&&city){
-      const outline=memo(city,polygon).path;
-      ctx.fillStyle='#d7ebe7';ctx.fill(outline,'evenodd');
+      // Same footprint as the wards, so the city tint never pokes past ward boundaries.
+      ctx.fillStyle='#d7ebe7';
+      if(regions.length)for(const p of regions)ctx.fill(p.path,'evenodd');
+      else ctx.fill(memo(city,polygon).path,'evenodd');
     }
     const [left,top]=geo([0,0]),[right,bottom]=geo([w,h]);
     const seen=regions.filter(p=>p.r>=left&&p.l<=right&&p.b>=top&&p.t<=bottom);
@@ -160,17 +168,45 @@ export function createPreview({canvas,onSelect,insets=()=>({})}){
       ctx.fillStyle=color(p);ctx.fill(p.path,'evenodd');
       if(p.f.id===hover){ctx.fillStyle='rgba(0,118,130,.13)';ctx.fill(p.path,'evenodd');}
     }
-    paintAdministrative();
-    if(v.roads&&l.roads){
-      const {main,minor}=memo(l.roads,lines);
-      const weight=clamp(cam.k/12000,.25,2);
-      stroke(minor,'#74879b',weight*.8);
-      stroke(main,'#ffffff',weight*2.3);
-      stroke(main,'#425b76',weight*1.2);
+    // Tint the chosen area below the roads, so road casings stay crisp white.
+    if(s&&(!v.population||!l.population)){ctx.fillStyle='rgba(12,175,154,.22)';ctx.fill(memo(s,polygon).path,'evenodd');}
+    if(v.roads&&(l.roads||l.roadsMain)){
+      // Widths follow real carriageway metres, so roads thicken as the map zooms in.
+      const mpp=111319.49/Math.cosh((21-cam.y)*rad)/cam.k;
+      const px=(metres,min,max)=>clamp(metres/mpp,min,max);
+      // Caps keep dual carriageways from merging into one dark band at street zoom.
+      const wMain=px(14,1.2,11),wMinor=px(7,.9,6),wAlley=px(3.5,.6,3.5);
+      ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+      // City-wide main roads first; the chosen ward's full network is drawn on top.
+      if(l.roadsMain){
+        const city=memo(l.roadsMain,lines).main;
+        if(mpp<40)stroke(city,'#ffffff',wMain+(wMain>=4?4:2));
+        // Lighter at city zoom so roads do not read as ward boundaries.
+        ctx.globalAlpha=mpp>=40?.55:1;stroke(city,'#425b76',wMain);ctx.globalAlpha=1;
+      }
+      ctx.restore();
     }
+    if(v.roads&&l.roads){
+      const {main,minor,alley}=memo(l.roads,lines);
+      const mpp=111319.49/Math.cosh((21-cam.y)*rad)/cam.k;
+      const px=(metres,min,max)=>clamp(metres/mpp,min,max);
+      const wMain=px(14,1.2,11),wMinor=px(7,.9,6),wAlley=px(3.5,.6,3.5);
+      ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+      // Alleys only once they can be told apart from streets (design: main first at low zoom).
+      if(mpp<9){
+        if(wAlley>=2.5)stroke(alley,'#ffffff',wAlley+1.5);
+        ctx.globalAlpha=.9;stroke(alley,'#8a9bb0',wAlley);ctx.globalAlpha=1;
+      }
+      if(wMinor>=1.6)stroke(minor,'#ffffff',wMinor+(wMinor>=3?3:2));
+      stroke(minor,'#74879b',wMinor);
+      stroke(main,'#ffffff',wMain+(wMain>=4?4:2.5));
+      stroke(main,'#425b76',wMain);
+      ctx.restore();
+    }
+    // Boundaries above roads (design: administrative lines stay readable over the road network).
+    paintAdministrative(cam.k,!!(v.roads&&(l.roads||l.roadsMain)));
     if(s){
       const {path}=memo(s,polygon);
-      if(!v.population||!l.population){ctx.fillStyle='rgba(12,175,154,.22)';ctx.fill(path,'evenodd');}
       stroke(path,'#ffffff',6);stroke(path,teal,3);
     }
     pixels();
@@ -205,6 +241,22 @@ export function createPreview({canvas,onSelect,insets=()=>({})}){
         marks.push(g);
       }
     }
+    // The chosen point stays visible on top, even when it sits inside a group.
+    const picked=state.picked;
+    canvas.dataset.point=picked&&state.visible[picked.id]?String(picked.feature.id):'';
+    if(!canvas.dataset.point)return;
+    const [x,y]=screen(memo(picked.feature,r=>project(r.geometry.coordinates)));
+    if(x<-20||y<-20||x>w+20||y>h+20)return;
+    // White under teal keeps the ring readable on both light and dark population fills.
+    ctx.beginPath();ctx.arc(x,y,19,0,Math.PI*2);
+    ctx.fillStyle='rgba(255,255,255,.45)';ctx.fill();
+    ctx.lineWidth=6;ctx.strokeStyle='#fff';ctx.stroke();
+    ctx.lineWidth=3;ctx.strokeStyle='#087F8C';ctx.stroke();
+    ctx.beginPath();
+    if(picked.id==='poi')ctx.arc(x,y,8,0,Math.PI*2);
+    else ctx.roundRect(x-8,y-8,16,16,3);
+    ctx.fillStyle=picked.id==='poi'?'#b45309':'#6d28d9';ctx.fill();
+    ctx.lineWidth=3;ctx.strokeStyle='#fff';ctx.stroke();
   }
   function drawInset(regions){
     inset=null;
@@ -268,6 +320,58 @@ export function createPreview({canvas,onSelect,insets=()=>({})}){
       }
     }
   }
+  // Street names along the longest visible piece of each named road, only at street zoom.
+  function roadNames(){
+    const {visible:v,layers:l}=state;
+    if(!v.roads||!(l.roads||l.roadsMain))return;
+    const mpp=111319.49/Math.cosh((21-cam.y)*rad)/cam.k;
+    if(mpp>4)return;
+    const box=view(),done=new Set();
+    const occupied=[...labelHits.map(h=>h.bounds),...marks.map(({x,y,r})=>[x-r,y-r,x+r,y+r])];
+    if(inset)occupied.push([inset.x,inset.y,inset.x+inset.width,inset.y+inset.height]);
+    const named=[l.roads,l.roadsMain].filter(Boolean).flatMap(fc=>fc.features).filter(f=>f.properties.name)
+      .sort((a,b)=>(roadTier(a.properties)==='main'?0:1)-(roadTier(b.properties)==='main'?0:1));
+    let count=0;
+    for(const f of named){
+      const name=f.properties.name;
+      if(done.has(name)||count>=60)continue;
+      const parts=memo(f,r=>(r.geometry.type==='LineString'?[r.geometry.coordinates]:r.geometry.coordinates).map(line=>line.map(project)));
+      const main=roadTier(f.properties)==='main';
+      ctx.font=(main?'600 12px ':'500 11px ')+font;
+      const width=ctx.measureText(name).width;
+      let best=null;
+      // Merge consecutive, nearly straight segments into runs; label the longest run that fits.
+      const consider=(p,q,len)=>{
+        const mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2;
+        if(len<width+18||Math.hypot(q[0]-p[0],q[1]-p[1])<width+10)return;
+        if(mx<box.left+width/2||mx>box.left+box.width-width/2||my<box.top+12||my>box.top+box.height-12)return;
+        if(!best||len>best.len)best={len,mx,my,angle:Math.atan2(q[1]-p[1],q[0]-p[0])};
+      };
+      for(const line of parts){
+        let start=screen(line[0]),prev=start,heading=null,len=0;
+        for(let i=1;i<line.length;i++){
+          const p=screen(line[i]),seg=Math.hypot(p[0]-prev[0],p[1]-prev[1]);
+          if(seg<.5){continue;}
+          const h=Math.atan2(p[1]-prev[1],p[0]-prev[0]);
+          let turn=heading===null?0:Math.abs(h-heading);if(turn>Math.PI)turn=2*Math.PI-turn;
+          if(turn>.3){consider(start,prev,len);start=prev;len=0;}
+          heading=h;len+=seg;prev=p;
+        }
+        consider(start,prev,len);
+      }
+      if(!best)continue;
+      let a=best.angle;if(a>Math.PI/2)a-=Math.PI;if(a<-Math.PI/2)a+=Math.PI;
+      const hw=Math.abs(Math.cos(a))*width/2+Math.abs(Math.sin(a))*7,hh=Math.abs(Math.sin(a))*width/2+Math.abs(Math.cos(a))*7;
+      const bounds=[best.mx-hw,best.my-hh,best.mx+hw,best.my+hh];
+      if(occupied.some(([l2,t,r,b])=>bounds[2]>=l2&&bounds[0]<=r&&bounds[3]>=t&&bounds[1]<=b))continue;
+      occupied.push(bounds);done.add(name);count++;
+      ctx.save();ctx.translate(best.mx,best.my);ctx.rotate(a);
+      ctx.lineWidth=3.5;ctx.strokeStyle='rgba(255,255,255,.95)';ctx.strokeText(name,0,0);
+      ctx.fillStyle=main?'#1f3550':'#3b4f66';ctx.fillText(name,0,0);
+      ctx.restore();
+    }
+    canvas.dataset.roadLabels=String(count);
+  }
   function scaleBar(){
     const {left,top,height}=view(),x=left+13,y=top+height-10;
     const m=111319.49/Math.cosh((21-cam.y)*rad)/cam.k;
@@ -288,7 +392,7 @@ export function createPreview({canvas,onSelect,insets=()=>({})}){
     pixels();ctx.lineJoin='round';ctx.lineCap='round';ctx.textAlign='center';ctx.textBaseline='middle';
     grid();
     const seen=paintRegions(regions);
-    markPoints();drawInset(regions);labels(seen);scaleBar();
+    markPoints();drawInset(regions);labels(seen);roadNames();scaleBar();
     if(fade){
       const opacity=1-(time-fade.start)/150;
       if(opacity>0){

@@ -67,6 +67,11 @@ test('fresh Atlas entry automatically mounts SDK and restores usable GeoJSON on 
     const markup=element('#layers').innerHTML;
     assert.equal((markup.match(/role="switch"/g)||[]).length,6);
     assert.doesNotMatch(markup,/data-act="(?:basemap|help|sdk-local|sdk-preview|restore-base)"/);
+    // Keyed WeMap style: the six base style choices are enabled, the default one checked.
+    assert.match(markup,/Bản đồ nền WeMap/);
+    assert.equal((markup.match(/name="basemap"/g)||[]).length,6);
+    assert.doesNotMatch(markup,/name="basemap"[^>]*disabled/);
+    assert.match(markup,/value="osm-bright" checked/);
   }
   assert(!queries.some(q=>/browser-credential|connection-mode|connect-map/.test(q)));
   assert(!requests.some(u=>u.includes('roads')));
@@ -75,11 +80,24 @@ test('fresh Atlas entry automatically mounts SDK and restores usable GeoJSON on 
   await wait(()=>element('#notice').innerHTML.includes('401/403'));
   assert.equal(element('#viewport').classList.contains('live'),false);assert.equal(maps.length,1);assert.ok(maps[0].removed);
   assert.equal(element('#search').disabled,false);
+  // No key: project layers still render through WeMap GL JS on a plain local style.
   windowEvents.get('pagehide')();config='missing';windowEvents.get('pageshow')({persisted:true});
-  await wait(()=>element('#notice').innerHTML.includes('Chưa cấu hình'));
-  assert.equal(element('#viewport').classList.contains('live'),false);
+  await wait(()=>maps.length===2);
+  assert.equal(maps[1].opts.accessToken,undefined);assert.equal(maps[1].opts.style.sources.fixture,undefined);
+  maps[1].events.get('load')();
+  await wait(()=>element('#notice').innerHTML.includes('Chưa cấu hình khóa WeMap'));
+  assert.match(element('#notice').innerHTML,/WeMap SDK · Nền trơn/);
+  // Plain local style: the picker stays visible but disabled, with the reason in text.
+  assert.equal((element('#layers').innerHTML.match(/name="basemap"[^>]*disabled/g)||[]).length,6);
+  assert.match(element('#layers').innerHTML,/Chưa cấu hình khóa WeMap: đang dùng nền trơn/);
+  assert.equal(element('#viewport').classList.contains('live'),true);
+  await wait(()=>maps[1].sources.has('hp-wards'));
+  // Configuration error and an SDK that cannot start: keep the Canvas preview, name the key problem.
+  globalThis.wemapgl.supported=()=>false;
   windowEvents.get('pagehide')();config='error';windowEvents.get('pageshow')({persisted:true});
   await wait(()=>element('#notice').innerHTML.includes('Không đọc được cấu hình'));
+  assert.match(element('#notice').innerHTML,/GeoJSON/);
   assert.equal(element('#viewport').classList.contains('live'),false);
   assert.equal((element('#layers').innerHTML.match(/role="switch"/g)||[]).length,6);
+  assert.equal((element('#layers').innerHTML.match(/name="basemap"[^>]*disabled/g)||[]).length,6);
 });

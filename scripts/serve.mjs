@@ -1,5 +1,5 @@
 import {createServer} from 'node:http';
-import {readFile} from 'node:fs/promises';
+import {readFile,stat} from 'node:fs/promises';
 import {extname} from 'node:path';
 import {parseEnv} from 'node:util';
 
@@ -12,21 +12,32 @@ async function browserKey(){
 }
 const port = Number(process.env.PORT ?? 4173);
 const host = '127.0.0.1';
-const allowed = new Set(['index.html','app.js','domain.js','views.js','icons.js','wemap.js','preview.js','atlas.css',
-  'data-quality-report.md','source-registry.md','data/manifest.json',
-  ...['province','wards','population','roads','poi','businesses'].map(id=>'data/'+id+'.geojson')]);
-const manifest=JSON.parse(await readFile('dist/data/manifest.json'));
-if(manifest.layers.businesses.review)allowed.add('data/sites-cdla.geojson');
-if(manifest.layers.poi.review){allowed.add('data/overture.geojson');allowed.add('CDLA-Permissive-2.0.txt');}
-if(manifest.version===2 && manifest.layers.roads.file==='wards'){
-  allowed.delete('data/roads.geojson');
-  for(const entry of Object.values(manifest.layers.roads.by_ward)){
-    for(const {file} of entry.shards){
-      if(!/^\d{5}-roads-\d+\.geojson$/.test(file))throw Error('Invalid road shard');
-      allowed.add('data/'+file);
+// Re-read the allow-list whenever dist/data/manifest.json changes, so a rebuild
+// (e.g. pilot -> regional road shards) does not leave a running server serving 404s.
+let allowedCache={mtime:-1,allowed:new Set()};
+async function allowList(){
+  const {mtimeMs}=await stat('dist/data/manifest.json');
+  if(mtimeMs===allowedCache.mtime)return allowedCache.allowed;
+  const allowed = new Set(['index.html','app.js','domain.js','views.js','icons.js','wemap.js','preview.js','atlas.css',
+    'data-quality-report.md','source-registry.md','data/manifest.json',
+    ...['province','wards','population','roads','poi','businesses'].map(id=>'data/'+id+'.geojson')]);
+  const manifest=JSON.parse(await readFile('dist/data/manifest.json'));
+  if(manifest.layers.businesses.review)allowed.add('data/sites-cdla.geojson');
+  if(manifest.layers.poi.review){allowed.add('data/overture.geojson');allowed.add('CDLA-Permissive-2.0.txt');}
+  if(manifest.version===2 && manifest.layers.roads.file==='wards'){
+    allowed.delete('data/roads.geojson');
+    allowed.add('data/roads-overview.json');allowed.add('data/roads-main.geojson');
+    for(const entry of Object.values(manifest.layers.roads.by_ward)){
+      for(const {file} of entry.shards){
+        if(!/^\d{5}-roads-\d+\.geojson$/.test(file))throw Error('Invalid road shard');
+        allowed.add('data/'+file);
+      }
     }
   }
+  allowedCache={mtime:mtimeMs,allowed};
+  return allowed;
 }
+await allowList();
 const mime = {'.txt':'text/plain','.html':'text/html','.js':'text/javascript','.css':'text/css','.md':'text/plain','.json':'application/json','.geojson':'application/geo+json'};
 createServer(async(req,res)=>{
   res.setHeader('Cache-Control','no-store');
@@ -44,7 +55,7 @@ createServer(async(req,res)=>{
     return res.end(JSON.stringify({token:await browserKey()}));
   }
   try {
-    if (!allowed.has(file)) throw Error();
+    if (!(await allowList()).has(file)) throw Error();
     const body = await readFile('dist/'+file);
     res.writeHead(200,{'Content-Type':mime[extname(file)]+'; charset=utf-8'});
     res.end(body);

@@ -257,6 +257,11 @@ async function browser(width,height){
       if(before==='true')await click(q);
     }
     assert.equal(roads.length,roadStart,'Roads loaded before selecting a ward');
+    // Base style picker: GeoJSON fallback keeps it visible, disabled, with a text reason, inside the panel width.
+    const picker=await evaluate('(()=>{const f=document.querySelector("#layers .basemaps");if(!f)return null;f.scrollIntoView({block:"center"});const r=f.getBoundingClientRect(),p=document.querySelector("#layers").getBoundingClientRect();return {radios:f.querySelectorAll("input[type=radio][name=basemap]").length,disabled:f.querySelectorAll("input:disabled").length,note:f.querySelector("#basemap-note").innerText,inside:r.left>=p.left-1&&r.right<=p.right+1,overflow:document.documentElement.scrollWidth>innerWidth||f.scrollWidth>f.clientWidth+1}})()');
+    assert(picker&&picker.radios===6&&picker.disabled===6&&/GeoJSON/.test(picker.note)&&picker.inside&&!picker.overflow,JSON.stringify(picker));
+    await snap('basemap-'+width);
+    pass(width+' · base style picker disabled with reason in GeoJSON fallback, no overflow',picker);
     if(regional)assert(await evaluate('document.querySelector("#layers").innerText.includes("Chọn xã")'));
     const people=await sample();
     await change('#metric','density_km2');
@@ -314,6 +319,8 @@ async function browser(width,height){
     await click('[data-act=point][data-id="way/743224594"]');
     await until('document.querySelector("#detail").innerText.includes("94 Trần Phú")');
     assert(await evaluate('document.querySelector("#detail .warn").innerText.length>0'));
+    // Chosen point is highlighted on the map, not only listed in the panel.
+    await until('document.querySelector("#preview").dataset.point==="way/743224594"');
     await snap('hong-phat-'+width);
     await click('header [data-act=sources]');
     assert(await evaluate('document.querySelector("#sources").open'));
@@ -424,7 +431,7 @@ try {
     assert.equal(manifest.profile,'hp-local-2');
   }
   const sha256=hash('sha256',m);
-  assert.equal(sha256,hash('sha256',readFileSync('data/processed/'+(manifest.revision?.id==='hp-expand-20261218-17'?'expand17/':manifest.revision?.id==='hp-sites-20261218-1136'?'sites1136/':manifest.layers.businesses.review?'sites1043/':manifest.layers.poi.review?'coverage1011/':manifest.revision?'verified/':regional?'local/':'')+'manifest.json')));
+  assert.equal(sha256,hash('sha256',readFileSync('data/processed/'+(manifest.revision?.id==='hp-osm-20261218-1218'?'osm1218/':manifest.revision?.id==='hp-expand-20261218-17'?'expand17/':manifest.revision?.id==='hp-sites-20261218-1136'?'sites1136/':manifest.layers.businesses.review?'sites1043/':manifest.layers.poi.review?'coverage1011/':manifest.revision?'verified/':regional?'local/':'')+'manifest.json')));
   log.manifest={version:manifest.version,profile:manifest.profile,sha256,counts:Object.fromEntries(Object.entries(manifest.layers).map(([id,layer])=>[id,layer.count]))};
   wards=JSON.parse(readFileSync('dist/data/wards.geojson')).features;
   log.build={};
