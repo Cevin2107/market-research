@@ -16,22 +16,21 @@ function date(s,id){
 const close = `<button data-act="close" class="close" aria-label="Đóng">${icon('x')}</button>`;
 const collapse='<button data-act="collapse" aria-expanded="true" aria-label="Thu gọn">'+icon('right')+'</button>';
 const titleBar = (title,extra='')=>`<div class="bar"><h2>${title}</h2>${extra}${collapse}${close}</div>`;
-function notice(status,stage,keyIssue) {
+function notice(status) {
   if(status==='ready')return '';
-  if(status==='ready-local')return '<span>WeMap SDK · Nền trơn · '+(keyIssue==='config-error'?'Không đọc được cấu hình WeMap':'Chưa cấu hình khóa WeMap')+'</span>';
+  if(status==='fallback')return '<span>Bản đồ dự phòng · GeoJSON</span><button data-act="reconnect">Thử lại WeMap</button>';
+  if(['checking','loading'].includes(status))return '<span>Đang tải bản đồ WeMap…</span>';
   const message={
-    checking:'Đang kiểm tra cấu hình WeMap · Xem trước GeoJSON',
-    loading:stage==='retry'?'Đang kết nối lại WeMap · Xem trước GeoJSON':'Đang kết nối WeMap · Xem trước GeoJSON',
-    missing:'GeoJSON · Chưa cấu hình WeMap',
-    'config-error':'GeoJSON · Không đọc được cấu hình WeMap',
-    'cdn-error':'GeoJSON · Không tải được WeMap SDK',
-    'tile-error':'GeoJSON · Không tải được ô bản đồ WeMap',
-    denied:'GeoJSON · WeMap từ chối truy cập (401/403)',
-    'style-error':'GeoJSON · Không tải được style WeMap',
-    webgl:'GeoJSON · WebGL không khả dụng',
-    error:'GeoJSON · Không kết nối được WeMap'
-  }[status]||'GeoJSON · Xem trước dữ liệu';
-  return '<span>'+message+'</span>';
+    missing:'Chưa cấu hình khóa WeMap.',
+    'config-error':'Không đọc được cấu hình WeMap. Hãy kiểm tra kết nối mạng.',
+    'cdn-error':'Không tải được WeMap SDK. Hãy kiểm tra kết nối mạng.',
+    'tile-error':'Không tải được ô bản đồ WeMap.',
+    denied:'WeMap từ chối truy cập (401/403).',
+    'style-error':'Không tải được nền bản đồ WeMap.',
+    timeout:'WeMap phản hồi quá lâu. Hãy kiểm tra kết nối mạng.',
+    webgl:'Trình duyệt không khởi động được WebGL.'
+  }[status]||'Không kết nối được WeMap. Hãy kiểm tra kết nối mạng.';
+  return '<span>'+message+'</span><button data-act="reconnect">Thử lại</button><button data-act="fallback">Xem bản đồ dự phòng</button>';
 }
 const meta = (s,id)=>{
   const n = fmt(s.spec?.[id]?.count);
@@ -45,7 +44,7 @@ function roadButton(s) {
     const city=s.data.roadsMain?'<small>'+fmt(s.data.roadsMain.features.length)+' đoạn đường chính toàn thành phố.</small>':
       s.overviewError?'<small>Không tải được đường chính toàn thành phố.</small>':'';
     if(!s.ward)return city+'<small>Chọn xã, phường hoặc đặc khu để xem đường nhánh, ngõ và ngách.</small>';
-    if(s.pending.roads)return '<small role="status">Đang tải đường trong khu vực…</small>';
+    if(s.pending.roads)return '<small class="skeleton" role="status" aria-busy="true">Đang tải đường trong khu vực…</small>';
     if(s.errors.roads)return '<button data-act="retry" data-id="roads">Thử tải lại đường</button>';
     if(!s.data.roads?.features.length)return '<small>0 đoạn đường trong bản trích OSM tại đây.</small>';
     return `<button data-act="roads">${fmt(s.data.roads.features.length)} đoạn · ${esc(s.ward.properties.name)} ${icon('right')}</button>`;
@@ -69,10 +68,10 @@ function layerPanel(s) {
   const count=ids.filter(id=>s.visible[id]).length;
   const label={province:'Hành chính',roads:'Giao thông & dịch vụ',population:'Dân cư & kinh tế'};
   return titleBar('Lớp dữ liệu',`<span class="counter">${count} / 6</span>`)+ids.map(id=>{
-    const enabled=!!s.visible[id], failed=s.errors[id];
+    const enabled=!!s.visible[id], failed=s.errors[id],busy=!!(s.loadingManifest||s.pending[id]);
     return `${label[id]?`<h3 class="group">${label[id]}</h3>`:''}<div class="layer">
       <button role="switch" data-act="switch" aria-label="${names[id]}" aria-checked="${enabled}" data-id="${id}" ${!s.spec?'disabled':''}>
-      <span class="sym ${id}">${icon(id)}</span><span>${names[id]}<small>${s.pending[id]?'Đang tải…':meta(s,id)}</small></span>
+      <span class="sym ${id}">${icon(id)}</span><span>${names[id]}<small class="${busy?'skeleton':''}" aria-busy="${busy}">${busy?'Đang tải…':s.spec?meta(s,id):'Chưa tải được danh mục'}</small></span>
       <span class="switch"></span></button>
       ${failed?`<div class="error">${failed==='map'?'Không vẽ được lớp':'Không tải được lớp'} ${names[id]} <button class="retry" data-act="retry" data-id="${id}">Thử lại</button></div>`:''}
       ${enabled && !failed && (s.data[id] || s.spec?.[id]?.file==='wards')?filter(s,id):''}</div>${id==='wards'?'<p class="boundary-note">Tắt một lớp ranh để xem riêng. Bật cả hai: viền thành phố và ranh chung cấp xã. Nền WeMap có thể có ranh riêng.</p>':''}`;
@@ -91,7 +90,7 @@ function legend(s) {
 }
 const unit=(v,label,empty='Chưa có dữ liệu')=>Number.isFinite(v)?fmt(v)+' '+label:empty;
 const row=(a,b)=>`<div class="fact"><dt>${a}</dt><dd>${b}</dd></div>`;
-const pointName=f=>esc(f.properties.name || (groups[f.properties.category]?groups[f.properties.category]+' · Chưa có tên':'Chưa có tên'));
+const pointName=f=>esc((f.properties.category==='rail_station'&&f.properties.name&&!/^ga /i.test(f.properties.name)?'Ga ':'')+(f.properties.name || (groups[f.properties.category]?groups[f.properties.category]+' · Chưa có tên':'Chưa có tên')));
 const pointType=f=>f.properties.verification?'companies':'poi';
 const siteLabels={bank_branch:'Điểm ngân hàng',bank_outlet:'Điểm ngân hàng',retail_outlet:'Điểm bán lẻ',shopping_centre:'Trung tâm thương mại',
  food_service_outlet:'Điểm ăn uống',branded_hotel:'Khách sạn',private_hospital_site:'Cơ sở y tế',fuel_outlet:'Cửa hàng nhiên liệu',
@@ -167,7 +166,7 @@ function detail(s) {
   }
   if (s.point) {
     const p=s.point.properties, id=pointType(s.point);
-    return titleBar(names[id])+(s.returnList?`<button data-act="list" data-id="${id}">${icon('prev')} Về danh sách</button>`:'')+`<h2>${pointName(s.point)}</h2><p class="tag">${esc(evidence(p))}</p>
+    return titleBar(names[id])+(s.returnList?`<button data-act="list" data-id="${id}">${icon('prev')} Về danh sách</button>`:'')+`<h2>${pointName(s.point)}</h2><button data-act="trip">Chỉ đường</button><p class="tag">${esc(evidence(p))}</p>
       <p class="warn">${esc(verification(p))}</p>
       <dl>${row('Nhóm',esc(groups[p.category]||names[id]))}${row('Địa chỉ',esc(p.address || 'Chưa có dữ liệu'))}
       ${row('Khu vực',esc(s.wards.get(p.ward_code)?.properties.name || p.ward_code))}

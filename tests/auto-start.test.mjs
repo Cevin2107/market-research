@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {setTimeout as sleep} from 'node:timers/promises';
 
-test('fresh Atlas entry automatically mounts SDK and restores usable GeoJSON on connection failures',async t=>{
+test('fresh Atlas entry automatically mounts SDK and offers manual GeoJSON on connection failures',async t=>{
   const elements=new Map(),windowEvents=new Map(),queries=[],requests=[],maps=[];
   let mobile=false,config='configured',styleStatus=200,releaseConfig;
   const held=new Promise(resolve=>{releaseConfig=resolve});
@@ -51,11 +51,19 @@ test('fresh Atlas entry automatically mounts SDK and restores usable GeoJSON on 
   t.after(()=>{windowEvents.get('pagehide')?.();for(const [k,d] of old){if(d)Object.defineProperty(globalThis,k,d);else delete globalThis[k]}});
   const wait=async predicate=>{for(let i=0;i<200;i++){if(predicate())return;await sleep(10)}assert.fail('Timed out waiting for app state')};
   await import('../src/app.js');
-  assert.match(element('#notice').innerHTML,/kiểm tra cấu hình WeMap/);
+  assert.match(element('#mapGate').innerHTML,/Đang tải bản đồ WeMap/);
   assert.equal(element('#viewport').classList.contains('live'),false);
   // Opening sources during configuration must not cancel the automatic connection.
   element('#sources').open=true;releaseConfig();
-  await wait(()=>maps.length===1);maps[0].events.get('load')();
+  await wait(()=>maps.length===1);let tiles=false;
+  Object.assign(maps[0],{triggerRepaint(){},areTilesLoaded:()=>tiles});
+  maps[0].events.get('load')();maps[0].events.get('render')();
+  assert.equal(element('#preview').hidden,true);
+  assert.equal(element('#viewport').classList.contains('live'),false);
+  tiles=true;maps[0].events.get('render')();
+  assert.equal(element('#viewport').classList.contains('live'),false);
+  maps[0].events.get('sourcedata')({sourceId:'base',source:{type:'vector'},tile:{state:'loaded'}});
+  maps[0].events.get('render')();
   await wait(()=>!element('#search').disabled);
   await wait(()=>maps[0].sources.has('hp-ward-lines'));
   assert.equal(element('#viewport').classList.contains('live'),true);
@@ -73,24 +81,18 @@ test('fresh Atlas entry automatically mounts SDK and restores usable GeoJSON on 
   assert(!requests.some(u=>u.includes('roads')));
   // Real adapter denial path after the synthetic key is returned.
   windowEvents.get('pagehide')();styleStatus=403;windowEvents.get('pageshow')({persisted:true});
-  await wait(()=>element('#notice').innerHTML.includes('401/403'));
+  await wait(()=>element('#mapGate').innerHTML.includes('401/403'));
   assert.equal(element('#viewport').classList.contains('live'),false);assert.equal(maps.length,1);assert.ok(maps[0].removed);
   assert.equal(element('#search').disabled,false);
-  // No key: project layers still render through WeMap GL JS on a plain local style.
   windowEvents.get('pagehide')();config='missing';windowEvents.get('pageshow')({persisted:true});
-  await wait(()=>maps.length===2);
-  assert.equal(maps[1].opts.accessToken,undefined);assert.equal(maps[1].opts.style.sources.fixture,undefined);
-  maps[1].events.get('load')();
-  await wait(()=>element('#notice').innerHTML.includes('Chưa cấu hình khóa WeMap'));
-  assert.match(element('#notice').innerHTML,/WeMap SDK · Nền trơn/);
-  assert.doesNotMatch(element('#layers').innerHTML,/name="basemap"|class="basemaps"/);
-  assert.equal(element('#viewport').classList.contains('live'),true);
-  await wait(()=>maps[1].sources.has('hp-wards'));
-  // Configuration error and an SDK that cannot start: keep the Canvas preview, name the key problem.
+  await wait(()=>element('#mapGate').innerHTML.includes('Chưa cấu hình khóa WeMap'));
+  assert.equal(element('#preview').hidden,true);
+  assert.equal(maps.length,1);
+  assert.match(element('#mapGate').innerHTML,/Thử lại/);
   globalThis.wemapgl.supported=()=>false;
   windowEvents.get('pagehide')();config='error';windowEvents.get('pageshow')({persisted:true});
-  await wait(()=>element('#notice').innerHTML.includes('Không đọc được cấu hình'));
-  assert.match(element('#notice').innerHTML,/GeoJSON/);
+  await wait(()=>element('#mapGate').innerHTML.includes('Không đọc được cấu hình'));
+  assert.match(element('#mapGate').innerHTML,/Xem bản đồ dự phòng/);
   assert.equal(element('#viewport').classList.contains('live'),false);
   assert.equal((element('#layers').innerHTML.match(/role="switch"/g)||[]).length,6);
   assert.doesNotMatch(element('#layers').innerHTML,/name="basemap"|class="basemaps"/);

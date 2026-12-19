@@ -1,7 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 
-test('Atlas initial layout can measure a visible preview before data loads',async t=>{
+test('Atlas initial layout keeps preview hidden before scripts run',async t=>{
+  const {readFileSync}=await import('node:fs')
+  const html=readFileSync('src/index.html','utf8')
+  assert.match(html,/<canvas id="preview" hidden inert/)
+  assert.match(html,/Đang tải bản đồ WeMap…/)
   const element={clientWidth:960,clientHeight:650,dataset:{},style:{},getContext:()=>({}),addEventListener(){}}
   const reachedObserver=new Error('initial layout completed')
   const mocks={document:{querySelector:()=>element,querySelectorAll:()=>[],addEventListener(){}},

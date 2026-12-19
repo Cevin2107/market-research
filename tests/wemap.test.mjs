@@ -359,7 +359,7 @@ test('all statuses have six switches, no renderer picker or manual credential co
     assert.doesNotMatch(markup,/data-act="(?:basemap|help|sdk-local|sdk-preview|restore-base)"|browser-credential|connection-mode/)
     assert.doesNotMatch(markup,/name="basemap"|class="basemaps"/);
     if(status==='ready')assert.equal(notice(status),'')
-    else if(!['checking','loading','ready-local'].includes(status))assert.match(notice(status),/GeoJSON/)
+    else if(!['checking','loading','ready-local'].includes(status))assert.match(notice(status),/Thử lại.*Xem bản đồ dự phòng/)
   }
 })
 test('touch and mouse drag do not reset the active SDK gesture',async t=>{

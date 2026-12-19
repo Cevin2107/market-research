@@ -91,6 +91,8 @@ export function check1218(dir=osm1218){
   return {revision:m.revision.id,poi:data.poi.size,businesses:data.companies.size,linked:links.size,combined,
     wards_poi:wardsWith(data.poi),wards_businesses:wardsWith(data.companies)};
 }
+export const review19=base+'poi_review19/';
+export function checkReview19(dir=review19){return checkJoined(dir,target19,'poi_review19','hp-review-20261219','2077ada704304d759c14da2962f52158b2c56ba5e6306ae81e3c8deb23f75d80');}
 export const target19=base+'target19/';
 export function checkTarget19(dir=target19){return checkJoined(dir,deep19,'target19','hp-target-20261219','c379b5e03fc153d672029eeae09e2b94936662cb40aca56c7669add583c1f186');}
 export const deep19=base+'deep19/';
@@ -148,7 +150,7 @@ function checkJoined(dir,parent,folder,revision,digest){
     if(!ref)continue;
     const poi=data.poi.get(ref);
     assert(poi&&!links.has(ref)&&poi.properties.ward_code===p.ward_code);
-    if(['target19','deep19','gap19','ward18'].includes(folder)&&ref==='way/743224594'){
+    if(['poi_review19','target19','deep19','gap19','ward18'].includes(folder)&&ref==='way/743224594'){
       const [x,y]=poi.geometry.coordinates,[u,v]=f.geometry.coordinates;
       assert.equal(f.id,ref);assert(Math.hypot(x-u,y-v)<1e-6);
     }else assert.deepEqual(poi.geometry.coordinates,f.geometry.coordinates);
@@ -403,6 +405,7 @@ async function prepare(dir){
   }
 }
 if(import.meta.main){
+  if(existsSync(review19+'manifest.json'))console.log(checkReview19());
   if(existsSync(target19+'manifest.json'))console.log(checkTarget19());
   if(existsSync(deep19+'manifest.json'))console.log(checkDeep19());
   if(existsSync(gap19+'manifest.json'))console.log(checkGap19());

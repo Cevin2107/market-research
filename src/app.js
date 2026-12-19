@@ -1,3 +1,4 @@
+import {nearby,geocode,place,directions} from './navigation.js';
 import {ids,pointIds,search,normalize,request,loadLayer,loadRoadOverview,points,thresholds,byName} from './domain.js';
 import {esc,notice,layerPanel,legend,detail,directory,sources,pointType} from './views.js';
 import {icon} from './icons.js';
@@ -8,7 +9,7 @@ import {createPreview} from './preview.js';
 const $=selector=>document.querySelector(selector);
 const mobile=matchMedia('(max-width:720px)');
 const input=$('#search'), suggestions=$('#suggestions'), dialog=$('#sources');
-const s={data:{},visible:{province:true,wards:true},pending:{},errors:{},filters:{poi:'',companies:''},
+const s={loadingManifest:true,data:{},visible:{province:true,wards:true},pending:{},errors:{},filters:{poi:'',companies:''},
   wards:new Map(),pops:new Map(),metric:'population',kind:'',page:0,status:'checking',showKey:false};
 let map,previousFocus,options=[],active=0,manifestError=false;
 // Base map choice: only a style id from the SDK catalogue is stored, nothing personal.
@@ -27,14 +28,14 @@ function replace(el,html) {
 }
 const viewport=$('#viewport'), main=$('main');
 const sdkReady=()=>s.status==='ready'||s.status==='ready-local';
-const preview=createPreview({canvas:$('#preview'),insets,onSelect});
-const camera=()=>sdkReady()?map:preview;
+const preview=createPreview({canvas:$('#preview'),dropPin,insets,onSelect});
+const camera=()=>sdkReady()?map:s.status==='fallback'?preview:null;
 function insets(){
   const panel=s.panel==='layers'?$('#layers'):$('#detail');
   // Use the sheet's final height even when a new choice interrupts expansion.
   const lift=mobile.matches && s.panel ? (s.compact?64:Math.min(main.parentElement.clientHeight*.41,350)) : 0;
   const right=!mobile.matches && showingPanel()?panel.offsetWidth+34:16;
-  return {left:12,right,top:16,bottom:86+lift};
+  return {left:12,right:$('#itinerary').hidden?right:Math.max(84,right),top:16,bottom:86+lift};
 }
 function onSelect(id,features){
   if(id==='wards')choose(features[0]);
@@ -55,7 +56,7 @@ function updateMap() {
   const picked=s.point?{id:pointType(s.point),feature:s.point}:null;
   if(s.visible.roads&&s.data.roadsMain)layers.roadsMain=s.data.roadsMain;
   const state={layers,visible:{...s.visible},metric:s.metric,breaks:thresholds[s.metric],selection:s.ward,picked};
-  if(!sdkReady())preview.update(state);
+  if(s.status==='fallback')preview.update(state);
   if(s.status==='loading'||sdkReady())map?.update(state);
 }
 // Track the selected ward independently of pending requests and filters.
@@ -100,7 +101,16 @@ function render(){
   const cursor=focused.selectionStart;
   const sdk=sdkReady(), showTable=!!s.table;
   const panel=$('#detail'), sidebar=$('#layers'), table=$('#directory');
-  const statusMarkup=(manifestError?'<strong>Không tải được danh mục dữ liệu.</strong><button data-act="reload">Thử lại</button>':'')+notice(s.status,s.connectionStage,s.keyIssue);
+  const statusMarkup=(manifestError?'<strong>Không tải được danh mục dữ liệu.</strong><button data-act="reload">Thử lại</button>':'')+(s.status==='fallback'?notice(s.status):'');
+  const fallback=s.status==='fallback',waiting=!sdk&&!fallback;
+  const gate=$('#mapGate');
+  gate.hidden=!waiting;
+  viewport.classList.toggle('waiting',waiting);
+  const loading=['checking','loading'].includes(s.status);
+  gate.classList.toggle('loading',loading);
+  $('#map').setAttribute('aria-busy',String(loading));
+  if(waiting)replace(gate,notice(s.status));
+  $('#preview').hidden=!fallback;
   $('#notice').hidden=!statusMarkup;
   replace($('#notice'),statusMarkup);
   viewport.inert=showTable;
@@ -108,7 +118,7 @@ function render(){
   sidebar.inert=mobile.matches && s.panel!=='layers';
   viewport.classList.toggle('live',sdk);
   $('#map').inert=!sdk;
-  $('#preview').inert=sdk;
+  $('#preview').inert=!fallback;
   table.hidden=!showTable;
   if(showTable)replace(table,directory(s));
   $('#active').textContent=ids.filter(id=>s.visible[id]).length;
@@ -132,7 +142,7 @@ function render(){
   $('#legend').hidden=!s.legend;
   replace($('#legend'),legend(s));
   $('#legend-toggle').setAttribute('aria-expanded',!!s.legend);
-  input.disabled=!s.wards.size;
+  input.disabled=!s.wards.size&&!pointIds.some(id=>s.data[id]);
   $('main').classList.toggle('with-detail',!panel.hidden);
   $('main').classList.toggle('sheet',mobile.matches && !!s.panel);
   main.classList.toggle('folded',!!s.compact);
@@ -169,17 +179,123 @@ function closePanel(){
   else input.focus({preventScroll:true});
 }
 function clearSuggestions(){
+  suggestions.setAttribute('aria-busy','false');
+  stopLookup();
   suggestions.hidden=true; input.setAttribute('aria-expanded','false');
   input.removeAttribute('aria-activedescendant');
   $('[data-act="clear"]').hidden=!input.value;
   $('#lookup kbd').hidden=!!input.value;
 }
-function suggest() {
-  options=search([...s.wards.values()],input.value).slice(0,8);active=0;
-  suggestions.innerHTML=options.map((f,i)=>`<button type="button" id="opt${i}" role="option" tabindex="-1" data-act="ward" data-id="${f.id}">${esc(f.properties.name)}<small>${f.id}</small></button>`).join('')||'<p>Không tìm thấy đơn vị phù hợp.</p>';
+let providerKey='',lookupJob,routeJob,lookupTimer;
+const itinerary=$('#itinerary'), stops=[null,null];
+let target=null,pin=null,line=null;
+function stopLookup(){
+  clearTimeout(lookupTimer);
+  lookupJob?.abort();
+}
+function suggest(){
+  stopLookup();suggestions.scrollTop=0;
+  const q=input.value.trim();
+  const wards=target!==null?[]:search([...s.wards.values()],q).slice(0,8).map(f=>({ward:f,name:f.properties.name,address:f.id,source:'Atlas'}));
+  options=[...wards,...nearby(s,q)];active=0;
+  const remote=q.length>=3&&providerKey;
+  drawOptions(remote?'Đang tìm trên WeMap…':'');
+  if(!remote)return;
+  const job=lookupJob=new AbortController();
+  lookupTimer=setTimeout(async()=>{
+    try{
+      const extra=await geocode(q,providerKey,job.signal);
+      if(job.signal.aborted)return;
+      options.push(...extra);
+      drawOptions('');
+    }catch{
+      if(!job.signal.aborted)drawOptions('Không lấy được kết quả WeMap. Vẫn có thể tìm trên Atlas.');
+    }
+  },400);
+}
+function drawOptions(note){
+  const pending=note.startsWith('Đang tìm');
+  suggestions.setAttribute('aria-busy',String(pending));
+  const scroll=suggestions.hidden?0:suggestions.scrollTop;
+  suggestions.innerHTML=options.map((x,i)=>`<button type="button" id="opt${i}" role="option" tabindex="-1" data-act="pick" data-id="${i}"><span>${esc(x.name)}<small>${esc(x.source)} · ${esc(String(x.address))}</small></span></button>`).join('')+
+    (note?'<p role="status" class="'+(pending?'skeleton':'')+'">'+note+'</p>':options.length?'':'<p>Không tìm thấy địa điểm.</p>');
   $('[data-act="clear"]').hidden=!input.value;
   $('#lookup kbd').hidden=!!input.value;
   suggestions.hidden=false;input.setAttribute('aria-expanded','true');highlight();
+  suggestions.scrollTop=scroll;
+}
+function pick(x){
+  if(!x)return;
+  if(x.ward)return choose(x.ward);
+  input.value=x.name;clearSuggestions();
+  if(target!==null||!x.f){
+    setStop(target??1,x);
+    focusSelection({geometry:{type:'Point',coordinates:x.xy}});
+  }else{
+    s.ward=null;s.filters[pointType(x.f)]='';
+    choosePoint(x.f);
+  }
+}
+function plot(){camera()?.itinerary(stops,line);}
+function showTrip(){
+  $('#tripStatus').setAttribute('aria-busy','false');
+  itinerary.hidden=false;
+  document.querySelectorAll('[data-stop]').forEach((b,i)=>{
+    const x=stops[i];
+    b.textContent=(i?'B · ':'A · ')+(x?.name||'Tìm địa điểm');
+    b.title=x?[x.source||'Atlas',x.address].join(' · '):b.textContent;
+    b.setAttribute('aria-label',b.textContent+' · '+b.title);
+    b.setAttribute('aria-pressed',target===i);
+  });
+  $('#go').disabled=!stops.every(Boolean)||!providerKey;
+  $('#tripStatus').textContent=pin!==null?'Chạm bản đồ để ghim '+(pin?'B':'A'):target!==null?'Tìm điểm '+(target?'B':'A')+' ở ô trên':!providerKey?'Chưa có khóa WeMap.':'';
+  plot();
+}
+function invalidate(){
+  $('#tripStatus').setAttribute('aria-busy','false');
+  routeJob?.abort();line=null;pin=target=null;
+}
+function setStop(i,x){
+  clearSuggestions();
+  invalidate();stops[i]=x;
+  s.panel=null;s.table=false;s.point=null;render();
+  showTrip();
+  const next=stops.findIndex(x=>!x);
+  (next<0?$('#go'):$('[data-stop="'+next+'"]')).focus({preventScroll:true});
+}
+async function go(){
+  invalidate();showTrip();
+  const job=routeJob=new AbortController();
+  $('#tripStatus').setAttribute('aria-busy','true');
+  $('#tripStatus').textContent='Đang tìm đường…';
+  try{
+    const result=await directions(...stops,providerKey,job.signal);
+    if(job.signal.aborted)return;
+    line=result.line;plot();
+    focusSelection({geometry:{type:'LineString',coordinates:line}});
+    $('#tripStatus').textContent=result.summary;
+  }catch{
+    if(!job.signal.aborted){line=null;plot();$('#tripStatus').textContent='Không lấy được tuyến WeMap. Hãy thử lại hoặc đổi điểm.';}
+  }finally{
+    if(job===routeJob)$('#tripStatus').setAttribute('aria-busy','false');
+  }
+}
+$('#tripToggle').onclick=()=>{if(itinerary.hidden){s.table=false;s.panel=null;render();showTrip();} $('[data-stop="0"]').focus();};
+$('#tripClose').onclick=()=>{invalidate();stops.fill(null);itinerary.hidden=true;plot();$('#tripToggle').focus({preventScroll:true});};
+$('#swap').onclick=()=>{invalidate();stops.reverse();showTrip();if(!$('#go').disabled)go();};
+$('#go').onclick=go;
+document.querySelectorAll('[data-stop]').forEach((b,i)=>b.onclick=()=>{
+  routeJob?.abort();target=i;pin=null;showTrip();input.focus();input.select();
+});
+document.querySelectorAll('[data-pin]').forEach((b,i)=>b.onclick=()=>{
+  routeJob?.abort();target=null;pin=pin===i?null:i;showTrip();
+});
+function dropPin({lng,lat}){
+  if(pin===null)return false;
+  if(lng===undefined){$('#tripStatus').textContent='Hãy ghim trên bản đồ chính.';return true;}
+  const name=lat.toFixed(5)+', '+lng.toFixed(5);
+  setStop(pin,{name,address:name,source:'Ghim',xy:[lng,lat]});
+  return true;
 }
 function highlight(){
   const selected=$('#opt'+active);
@@ -217,7 +333,7 @@ input.addEventListener('keydown',e=>{
     if(suggestions.hidden)return suggest();
     if (options.length)active=(active+options.length+(e.key==='ArrowDown'?1:-1))%options.length;
     highlight();
-  }else if(e.key==='Enter'&&!suggestions.hidden){e.preventDefault();choose(options[active]);}
+  }else if(e.key==='Enter'&&!suggestions.hidden){e.preventDefault();pick(options[active]);}
 });
 $('#lookup').addEventListener('focusout',e=>{if(!$('#lookup').contains(e.relatedTarget))clearSuggestions();});
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#lookup'))clearSuggestions();});
@@ -254,11 +370,19 @@ document.addEventListener('click',e=>{
   if(!b)return;
   const {act,id,kind}=b.dataset;
   switch(act) {
+    case 'reconnect':autoConnect();input.focus({preventScroll:true});break;
+    case 'fallback':
+      resetConnection();s.status='fallback';render();preview.resize();
+      if(s.point||s.ward)preview.focus(s.point||s.ward);
+      if(!itinerary.hidden)showTrip();
+      $('#preview').focus({preventScroll:true});break;
     case 'collapse':
       s.compact=!s.compact;
       if(s.compact)b.closest('aside').scrollTop=0;
       render();break;
     case 'clear':preview.stop();map?.stop();input.value='';clearSuggestions();s.ward=null;s.point=null;s.panel=null;s.coincident=null;render();input.focus();break;
+    case 'pick':pick(options[Number(id)]);break;
+    case 'trip':setStop(1,place(s.point,s));break;
     case 'ward':choose(s.wards.get(id));break;
     case 'layers':if(s.panel==='layers')closePanel();else openPanel('layers');break;
     case 'list':
@@ -308,7 +432,7 @@ async function load(id) {
   finally {s.pending[id]=false;render();}
 }
 async function boot(){
-  manifestError=false;
+  manifestError=false;s.loadingManifest=true;render();
   try{
     const manifest=await (await request('./data/manifest.json')).json();
     s.spec=normalize(manifest);s.revision=manifest.revision?.id;
@@ -319,19 +443,20 @@ async function boot(){
         [id,coverage.filter(c=>c[id]>0).length+'/'+coverage.length]));
     }
   }
-  catch{manifestError=true;render();return;}
+  catch{manifestError=true;s.loadingManifest=false;render();return;}
+  s.loadingManifest=false;
   await Promise.all(ids.filter(id=>id!=='roads'||(s.visible.roads && s.spec.roads.file!=='wards')).map(load));
 }
 // The only entry point is the same-origin configuration, never a manual picker.
 // Invalidate late callbacks on navigation (including back/forward cache).
 let connectionEpoch=0, configRequest;
-// Without a usable key, still draw the project layers with WeMap GL JS on a plain base.
-// If the SDK itself cannot start, report the key problem and keep the Canvas preview.
 function connectMap(token,epoch,keyIssue){
-  const mode=keyIssue?'local':'auto';
+  providerKey=token;
+  if(keyIssue){s.status=keyIssue;render();return;}
+  const mode='auto';
   s.keyIssue=keyIssue;
   s.basemap.state='unavailable';s.basemap.pending=null;
-  map=createMap({container:$('#map'),mode,token,insets,onSelect,basemap:s.basemap.id,
+  map=createMap({container:$('#map'),mode,token,insets,onSelect,dropPin,basemap:s.basemap.id,
     onBasemap:event=>{if(epoch===connectionEpoch)onBasemap(event);},
     onStatus:(status,stage)=>{
       // A remembered non-default style that failed to start must not break every later visit.
@@ -341,9 +466,10 @@ function connectMap(token,epoch,keyIssue){
       if(epoch!==connectionEpoch)return;
       if(keyIssue&&!['loading','ready-local'].includes(status))status=keyIssue;
       s.connectionStage=stage;s.status=status;
+      if(!itinerary.hidden)showTrip();
       if(!sdkReady()&&status!=='loading')for(const id of ids)if(s.errors[id]==='map')delete s.errors[id];
       render();
-      if(!sdkReady()&&status!=='loading'&&(s.point||s.ward))preview.focus(s.point||s.ward);
+      if(sdkReady()&&(s.point||s.ward))map?.focus(s.point||s.ward);
     },
     onLayerError:id=>{if(epoch===connectionEpoch){s.errors[id]='map';render();}}
   });
@@ -376,11 +502,11 @@ function resetConnection(){
 }
 mobile.addEventListener('change',()=>{s.compact=false;if(!mobile.matches&&s.panel==='layers')s.panel=null;render();});
 new ResizeObserver(()=>{preview.resize();map?.resize();}).observe($('#viewport'));
-window.addEventListener('pagehide',resetConnection);
+window.addEventListener('pagehide',()=>{resetConnection();$('#preview').hidden=true;});
 window.addEventListener('pageshow',e=>{if(e.persisted)autoConnect();});
 async function autoConnect(){
   const epoch=resetConnection();
-  s.status='checking';s.connectionStage=undefined;render();
+  preview.stop();s.status='checking';s.connectionStage=undefined;render();
   const controller=configRequest=new AbortController();
   try {
     const response=await fetch('./config.json',{cache:'no-store',redirect:'error',

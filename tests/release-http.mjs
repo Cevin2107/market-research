@@ -10,7 +10,7 @@ const http=globalThis.fetch,requests=[];
 try{
   assert(await Promise.race([once(server.stdout,'data'),once(server,'exit').then(()=>false)]));
   const m=await (await http(origin+'data/manifest.json')).json(),spec=normalize(m);
-  const current={'hp-target-20261219':'target19','hp-deep-20261219':'deep19','hp-gap-20261219':'gap19','hp-ward-20261218-18':'ward18','hp-osm-20261218-1218':'osm1218','hp-expand-20261218-17':'expand17'}[m.revision.id]??'sites1136';
+  const current={'hp-review-20261219':'poi_review19','hp-target-20261219':'target19','hp-deep-20261219':'deep19','hp-gap-20261219':'gap19','hp-ward-20261218-18':'ward18','hp-osm-20261218-1218':'osm1218','hp-expand-20261218-17':'expand17'}[m.revision.id]??'sites1136';
   assert.deepEqual(m,JSON.parse(readFileSync('data/processed/'+current+'/manifest.json')));
   globalThis.fetch=(path,options)=>{requests.push(path);return http(new URL(path,origin),options)};
   const data={},visible={},filters={companies:'',poi:''};

@@ -61,7 +61,7 @@ function lines(collection){
   return tiers;
 }
 
-export function createPreview({canvas,onSelect,insets=()=>({})}){
+export function createPreview({canvas,onSelect,dropPin,insets=()=>({})}){
   const ctx=canvas.getContext('2d');
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
   const signal=new AbortController();
@@ -94,7 +94,18 @@ export function createPreview({canvas,onSelect,insets=()=>({})}){
     const k=Math.min(width/(r-l),height/(b-t))*(f?.id ? .78 : .93);
     return {x:(l+r)/2+(w/2-cx)/k,y:(t+b)/2+(h/2-cy)/k,k};
   }
+  let tripStops=[],tripLine;
   function focusTarget(f){
+    if(f?.geometry.type==='LineString'){
+      const {width,height,cx,cy}=view();
+      let l=Infinity,r=-Infinity,t=Infinity,b=-Infinity;
+      for(const coord of f.geometry.coordinates){
+        const [x,y]=project(coord);
+        l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);
+      }
+      const k=.8*Math.min(width/(r-l),height/(b-t),200000);
+      return {x:(l+r)/2+(w/2-cx)/k,y:(t+b)/2+(h/2-cy)/k,k};
+    }
     if(!f||f.geometry.type!=='Point')return target(f);
     const [x,y]=project(f.geometry.coordinates),{cx,cy}=view();
     const k=Math.max(24000,cam?.k||0);
@@ -393,6 +404,21 @@ export function createPreview({canvas,onSelect,insets=()=>({})}){
     grid();
     const seen=paintRegions(regions);
     markPoints();drawInset(regions);labels(seen);roadNames();scaleBar();
+    ctx.save();
+    if(tripLine){
+      ctx.beginPath();
+      for(const p of tripLine)ctx.lineTo(...screen(project(p)));
+      ctx.lineWidth=5;ctx.strokeStyle='#145ee6';ctx.stroke();
+    }
+    tripStops.forEach((stop,i)=>{
+      if(!stop)return;
+      const [x,y]=screen(project(stop.xy));
+      ctx.beginPath();ctx.arc(x,y,14,0,2*Math.PI);
+      ctx.fillStyle='#06396c';ctx.fill();
+      ctx.fillStyle='white';ctx.font='bold 14px '+font;ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText(i?'B':'A',x,y);
+    });
+    ctx.restore();
     if(fade){
       const opacity=1-(time-fade.start)/150;
       if(opacity>0){
@@ -537,7 +563,11 @@ export function createPreview({canvas,onSelect,insets=()=>({})}){
     drag=pointers.size?{...gesture(),moved:true}:null;
     canvas.style.cursor='grab';
     if(click){
-      const m=hit(location(e));
+      const pos=location(e),m=hit(pos);
+      if(cam){
+        const [x,y]=geo(pos);
+        if(dropPin?.(m?.items[0]===inset?.f&&inset?{}:{lng:106+x,lat:Math.atan(Math.sinh((21-y)*rad))/rad}))return;
+      }
       if(m)onSelect(m.id,m.items);
     }
   }
@@ -557,6 +587,7 @@ export function createPreview({canvas,onSelect,insets=()=>({})}){
   canvas.style.touchAction='none';canvas.style.cursor='grab';
   resize();
   return {update,resize,focus,home,stop,
+    itinerary(stops,line){tripStops=stops;tripLine=line;schedule();},
     zoom(delta){const {cx,cy}=view();zoomAt(2**delta,[cx,cy],[cx,cy],true);},
     destroy(){stop();signal.abort();pointers.clear();}
   };
