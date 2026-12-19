@@ -163,7 +163,10 @@ async function browser(width,height){
     await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:mode}]});
     const start=roads.length;
     await send('Page.navigate',{url:origin+'/?screen='+width+'-'+mode});
-    await until('document.URL.endsWith("screen='+width+'-'+mode+'") && document.querySelector("#search:enabled") && '+preview+'?.dataset.camera && !'+preview+'.hidden && document.querySelector("#notice").innerText.includes("Không tải được WeMap SDK")');
+    await until('document.URL.endsWith("screen='+width+'-'+mode+'") && document.querySelector("#search:enabled") && document.querySelector("#mapGate").innerText.includes("Không tải được WeMap SDK")');
+    assert(await evaluate('document.querySelector("#preview").hidden && document.querySelector("[data-act=reconnect]")!==null'));
+    await click('[data-act=fallback]');
+    await until('document.querySelector("#preview").dataset.camera && !document.querySelector("#preview").hidden');
     await evaluate('('+function(){
       window.motionQA=[];
       for(const type of ['animationstart','transitionstart'])document.addEventListener(type,e=>{
@@ -188,7 +191,7 @@ async function browser(width,height){
     assert(await evaluate('document.querySelector("#directory").hidden && document.body.innerText.includes("WeMap") && /xem trước|GeoJSON/i.test(document.body.innerText)'));
     const pixels=await sample();
     assert.deepEqual(pixels.viewport,[width,height]);assert(pixels.colors>8);
-    pass(width+'×'+height+' '+mode+' · local preview visible, no initial road requests',pixels);
+    pass(width+'×'+height+' '+mode+' · manual preview visible, no initial road requests',pixels);
   }
 
   async function screen(width,height){
@@ -201,7 +204,7 @@ async function browser(width,height){
     assert(await evaluate('document.querySelector("#search:enabled")!==null && document.querySelectorAll("#layers [role=switch]").length===6'));
     assert(log.sdkBlocked.some(x=>x.width===width||width===1440));
     await snap('sdk-cdn-fallback-'+width);
-    pass(width+' · automatic SDK request blocked, GeoJSON fallback without renderer controls');
+    pass(width+' · automatic SDK request blocked, manual GeoJSON fallback');
     await click('[data-act=directory]');
     await until('!document.querySelector("#directory").hidden && document.querySelector("#directory .grid[data-id]")');
     assert(await evaluate('document.querySelector("#directory").innerText.includes("114")'));
@@ -238,7 +241,9 @@ async function browser(width,height){
     pass(width+' · directory, keyboard selection and restored focus'+(mobile?', compact sheet':''),focused);
     await select('Bach Long Vi');await ward('11948');
     const island=await evaluate(detail+'.innerText');
-    assert(island.includes('686 người')&&(!regional||island.includes('0 điểm trong bản trích OSM'))&&island.includes('Chưa khảo sát'),island);
+    const islandCount=manifest.coverage_by_ward?.['11948']?.poi;
+    const islandPOI=islandCount?islandCount+' / '+islandCount+' điểm':'0 điểm trong bản trích OSM';
+    assert(island.includes('686 người')&&(!regional||island.includes(islandPOI))&&island.includes('Chưa khảo sát'),island);
     await click('#detail .close');await until(detail+'.hidden && document.activeElement.id==="search"');
     await click('[data-act=home]');await stable();
     const roadStart=roads.length;
@@ -257,11 +262,7 @@ async function browser(width,height){
       if(before==='true')await click(q);
     }
     assert.equal(roads.length,roadStart,'Roads loaded before selecting a ward');
-    // Base style picker: GeoJSON fallback keeps it visible, disabled, with a text reason, inside the panel width.
-    const picker=await evaluate('(()=>{const f=document.querySelector("#layers .basemaps");if(!f)return null;f.scrollIntoView({block:"center"});const r=f.getBoundingClientRect(),p=document.querySelector("#layers").getBoundingClientRect();return {radios:f.querySelectorAll("input[type=radio][name=basemap]").length,disabled:f.querySelectorAll("input:disabled").length,note:f.querySelector("#basemap-note").innerText,inside:r.left>=p.left-1&&r.right<=p.right+1,overflow:document.documentElement.scrollWidth>innerWidth||f.scrollWidth>f.clientWidth+1}})()');
-    assert(picker&&picker.radios===6&&picker.disabled===6&&/GeoJSON/.test(picker.note)&&picker.inside&&!picker.overflow,JSON.stringify(picker));
-    await snap('basemap-'+width);
-    pass(width+' · base style picker disabled with reason in GeoJSON fallback, no overflow',picker);
+    assert(await evaluate('!document.querySelector("#layers .basemaps, #layers [name=basemap]")'));
     if(regional)assert(await evaluate('document.querySelector("#layers").innerText.includes("Chọn xã")'));
     const people=await sample();
     await change('#metric','density_km2');
@@ -431,11 +432,11 @@ try {
     assert.equal(manifest.profile,'hp-local-2');
   }
   const sha256=hash('sha256',m);
-  assert.equal(sha256,hash('sha256',readFileSync('data/processed/'+(manifest.revision?.id==='hp-osm-20261218-1218'?'osm1218/':manifest.revision?.id==='hp-expand-20261218-17'?'expand17/':manifest.revision?.id==='hp-sites-20261218-1136'?'sites1136/':manifest.layers.businesses.review?'sites1043/':manifest.layers.poi.review?'coverage1011/':manifest.revision?'verified/':regional?'local/':'')+'manifest.json')));
+  assert.equal(sha256,hash('sha256',readFileSync('data/processed/'+(manifest.revision?.id==='hp-review-20261219'?'poi_review19/':manifest.revision?.id==='hp-target-20261219'?'target19/':manifest.revision?.id==='hp-deep-20261219'?'deep19/':manifest.revision?.id==='hp-gap-20261219'?'gap19/':manifest.revision?.id==='hp-ward-20261218-18'?'ward18/':manifest.revision?.id==='hp-osm-20261218-1218'?'osm1218/':manifest.revision?.id==='hp-expand-20261218-17'?'expand17/':manifest.revision?.id==='hp-sites-20261218-1136'?'sites1136/':manifest.layers.businesses.review?'sites1043/':manifest.layers.poi.review?'coverage1011/':manifest.revision?'verified/':regional?'local/':'')+'manifest.json')));
   log.manifest={version:manifest.version,profile:manifest.profile,sha256,counts:Object.fromEntries(Object.entries(manifest.layers).map(([id,layer])=>[id,layer.count]))};
   wards=JSON.parse(readFileSync('dist/data/wards.geojson')).features;
   log.build={};
-  for(const file of ['index.html','atlas.css','app.js','domain.js','views.js','preview.js','icons.js','wemap.js']){
+  for(const file of ['index.html','atlas.css','app.js','domain.js','views.js','preview.js','icons.js','wemap.js','navigation.js']){
     const response=await fetch(origin+'/'+file);
     assert.equal(response.status,200,file);
     log.build[file]=hash('sha256',new Uint8Array(await response.arrayBuffer()));

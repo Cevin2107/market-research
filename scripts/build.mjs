@@ -6,11 +6,16 @@ import { check } from './data/check.mjs';
 import { overview, checkOverview } from './data/roads-overview.mjs';
 
 import {existsSync} from 'node:fs';
-import {catalog,checkLocal,local,verified,expanded,checkExpanded,sites1043,checkSites,sites1136,check1136,expand17,checkExpand17,osm1218,check1218} from './data/local.mjs';
+import {catalog,checkLocal,local,verified,expanded,checkExpanded,sites1043,checkSites,sites1136,check1136,expand17,checkExpand17,osm1218,check1218,ward18,checkWard18,gap19,checkGap19,deep19,checkDeep19,target19,checkTarget19,review19,checkReview19} from './data/local.mjs';
 
 await check();
-// Newest first: osm1218 > expand17 > sites1136 > sites1043 > coverage1011 > verified. Each flag rolls back past newer ones.
+// Newest first: review19 > target19 > deep19 > gap19 > ward18 > osm1218 > expand17 > sites1136 > sites1043 > coverage1011 > verified. Each flag rolls back past newer ones.
 const release=process.argv.includes('--v2')?local:
+  !['--verified','--coverage1011','--sites1043','--sites1136','--expand17','--osm1218','--ward18','--gap19','--deep19','--target19'].some(flag=>process.argv.includes(flag))&&existsSync(review19+'manifest.json')?review19:
+  !['--verified','--coverage1011','--sites1043','--sites1136','--expand17','--osm1218','--ward18','--gap19','--deep19'].some(flag=>process.argv.includes(flag))&&existsSync(target19+'manifest.json')?target19:
+  !['--verified','--coverage1011','--sites1043','--sites1136','--expand17','--osm1218','--ward18','--gap19'].some(flag=>process.argv.includes(flag))&&existsSync(deep19+'manifest.json')?deep19:
+  !['--verified','--coverage1011','--sites1043','--sites1136','--expand17','--osm1218','--ward18'].some(flag=>process.argv.includes(flag))&&existsSync(gap19+'manifest.json')?gap19:
+  !['--verified','--coverage1011','--sites1043','--sites1136','--expand17','--osm1218'].some(flag=>process.argv.includes(flag))&&existsSync(ward18+'manifest.json')?ward18:
   !['--verified','--coverage1011','--sites1043','--sites1136','--expand17'].some(flag=>process.argv.includes(flag))&&existsSync(osm1218+'manifest.json')?osm1218:
   !['--verified','--coverage1011','--sites1043','--sites1136'].some(flag=>process.argv.includes(flag))&&existsSync(expand17+'manifest.json')?expand17:
   !['--verified','--coverage1011','--sites1043'].some(flag=>process.argv.includes(flag))&&existsSync(sites1136+'manifest.json')?sites1136:
@@ -21,13 +26,13 @@ const release=process.argv.includes('--v2')?local:
 // made clean checkouts (e.g. CI/Vercel) fall back to the 4-bbox pilot roads.
 const useLocal=!process.argv.includes('--pilot')&&existsSync(release+'manifest.json');
 const root=useLocal?release:'data/processed/';
-if(useLocal)console.log('Verified',root,root===osm1218?check1218():root===expand17?checkExpand17():root===sites1136?check1136():root===sites1043?checkSites():root===expanded?checkExpanded():checkLocal(root));
+if(useLocal)console.log('Verified',root,root===review19?checkReview19():root===target19?checkTarget19():root===deep19?checkDeep19():root===gap19?checkGap19():root===ward18?checkWard18():root===osm1218?check1218():root===expand17?checkExpand17():root===sites1136?check1136():root===sites1043?checkSites():root===expanded?checkExpanded():checkLocal(root));
 const manifest = JSON.parse(await readFile(root+'manifest.json'));
-const files = ['index.html','atlas.css','app.js','domain.js','views.js','icons.js','wemap.js','preview.js'];
+const files = ['index.html','atlas.css','app.js','domain.js','views.js','icons.js','wemap.js','preview.js','navigation.js'];
 const docs = ['data-quality-report.md','source-registry.md'];
 const index = new Map(catalog(manifest).map(l=>[l.file,l]));
 const layers=[...index.keys()];
-if(root===expanded||root===sites1043||root===sites1136||root===expand17||root===osm1218)files.push('CDLA-Permissive-2.0.txt');
+if(root===expanded||root===sites1043||root===sites1136||root===expand17||root===osm1218||root===ward18||root===gap19||root===deep19||root===target19||root===review19)files.push('CDLA-Permissive-2.0.txt');
 for (const file of files.filter(f=>f.endsWith('.js'))) {
   execFileSync(process.execPath, ['--check', 'src/' + file]);
 }
@@ -47,13 +52,17 @@ for (const [base,list,target] of [['src/',files,''],['docs/data/',docs,''],[root
   }
 }
 // Optional city-wide main-road overview, derived from this exact release (parent hash checked).
+// ward18 verifies every road shard and road metadata against osm1218.
+const roadRoot=(root===ward18||root===gap19||root===deep19||root===target19||root===review19)?osm1218:root;
 const overviewParent=existsSync(overview+'manifest.json')&&JSON.parse(await readFile(overview+'manifest.json')).parent?.manifest_sha256;
-if(useLocal&&manifest.layers.roads.file==='wards'&&overviewParent&&overviewParent!==createHash('sha256').update(await readFile(root+'manifest.json')).digest('hex'))
+if(useLocal&&manifest.layers.roads.file==='wards'&&overviewParent&&overviewParent!==createHash('sha256').update(await readFile(roadRoot+'manifest.json')).digest('hex'))
   console.log('Road overview skipped: built for another release (rerun node scripts/data/roads-overview.mjs for this one)');
 else if(useLocal&&manifest.layers.roads.file==='wards'&&overviewParent){
-  const info=checkOverview(root);
+  const info=checkOverview(roadRoot);
   await writeFile('dist/data/roads-main.geojson',await readFile(overview+'roads-main.geojson'));
-  await writeFile('dist/data/roads-overview.json',await readFile(overview+'manifest.json'));
+  const meta=JSON.parse(await readFile(overview+'manifest.json'));
+  if(root===ward18||root===gap19||root===deep19||root===target19||root===review19)meta.parent={dir:root,revision:manifest.revision.id,manifest_sha256:createHash('sha256').update(await readFile(root+'manifest.json')).digest('hex')};
+  await writeFile('dist/data/roads-overview.json',JSON.stringify(meta,null,2)+'\n');
   console.log('Road overview',info);
 }
 // Static hosting (e.g. Vercel) has no scripts/serve.mjs, so publish the browser key as config.json

@@ -20,11 +20,11 @@
   </div>
   <div id="lookup">
     <div class="field"><span data-icon="search"></span>
-      <input id="search" type="text" role="combobox" aria-controls="suggestions" aria-autocomplete="list" aria-expanded="false" autocomplete="off" aria-label="Tìm xã, phường, đặc khu hoặc mã" placeholder="Tìm xã, phường, đặc khu hoặc mã…" disabled>
-      <kbd aria-hidden="true">/</kbd>
+      <input id="search" type="text" role="combobox" aria-controls="suggestions" aria-autocomplete="list" aria-expanded="false" autocomplete="off" aria-label="Tìm địa điểm, địa chỉ, xã hoặc mã" placeholder="Tìm địa điểm, địa chỉ…" disabled>
+      <button id="tripToggle">Chỉ đường</button><kbd aria-hidden="true">/</kbd>
       <button data-act="clear" aria-label="Xóa tìm kiếm" hidden><span data-icon="x"></span></button>
     </div>
-    <div id="suggestions" role="listbox" hidden></div>
+    <div id="suggestions" aria-busy="false" role="listbox" hidden></div>
   </div>
   <nav aria-label="Tra cứu">
     <button data-act="layers" aria-controls="layers" aria-expanded="false"><span data-icon="layers"></span>Lớp dữ liệu <b id="active"></b></button>
@@ -32,13 +32,21 @@
   </nav>
   <button data-act="sources" aria-label="Nguồn dữ liệu" class="outline"><span data-icon="database"></span><span>Nguồn dữ liệu</span></button>
 </header>
+<section id="itinerary" aria-label="Chỉ đường" hidden>
+  <div><button data-stop="0"></button><button data-pin="0">Ghim A</button>
+  <button data-stop="1"></button><button data-pin="1">Ghim B</button></div>
+  <div><button id="swap">Đảo chiều</button><button id="go">Tìm đường</button>
+  <button id="tripClose" aria-label="Đóng chỉ đường">Đóng</button></div>
+  <output id="tripStatus" aria-live="polite"></output>
+</section>
 <div id="notice" role="status" aria-live="polite" hidden></div>
 <main>
-  <aside id="layers" aria-label="Lớp dữ liệu"></aside>
+  <aside hidden id="layers" aria-label="Lớp dữ liệu"></aside>
   <section id="stage" aria-label="Tra cứu Hải Phòng">
-    <div id="viewport">
-      <div id="map"></div>
-      <canvas id="preview" tabindex="0" aria-label="Bản xem trước GeoJSON Hải Phòng. Dùng ô tìm kiếm để chọn khu vực bằng bàn phím."></canvas>
+    <div id="viewport" class="waiting">
+      <div class="loading" id="mapGate" role="status" aria-live="polite"><span>Đang tải bản đồ WeMap…</span></div>
+      <div id="map" aria-busy="true"></div>
+      <canvas id="preview" hidden inert tabindex="0" aria-label="Bản xem trước GeoJSON Hải Phòng. Dùng ô tìm kiếm để chọn khu vực bằng bàn phím."></canvas>
       <div id="controls">
         <button data-act="home" aria-label="Toàn cảnh" title="Toàn cảnh"><span data-icon="home"></span></button>
         <button data-act="plus" aria-label="Phóng to" title="Phóng to">+</button>
@@ -50,7 +58,7 @@
     </div>
     <section id="directory" aria-label="Danh mục đơn vị hành chính" hidden></section>
   </section>
-  <aside id="detail" aria-label="Chi tiết" tabindex="-1" hidden></aside>
+  <aside hidden id="detail" aria-label="Chi tiết" tabindex="-1" hidden></aside>
 </main>
 <dialog id="sources" aria-label="Nguồn dữ liệu"></dialog>
 <noscript>Vui lòng bật JavaScript để tra cứu dữ liệu.</noscript>

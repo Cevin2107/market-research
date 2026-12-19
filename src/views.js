@@ -1,6 +1,5 @@
 import {names, ids, groups, fmt, ramp, thresholds, points, countLabel, verification, byName} from './domain.js';
 import {icon} from './icons.js';
-import {basemaps} from './wemap.js';
 
 const esc = s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 function link(url,title){
@@ -17,22 +16,21 @@ function date(s,id){
 const close = `<button data-act="close" class="close" aria-label="Đóng">${icon('x')}</button>`;
 const collapse='<button data-act="collapse" aria-expanded="true" aria-label="Thu gọn">'+icon('right')+'</button>';
 const titleBar = (title,extra='')=>`<div class="bar"><h2>${title}</h2>${extra}${collapse}${close}</div>`;
-function notice(status,stage,keyIssue) {
+function notice(status) {
   if(status==='ready')return '';
-  if(status==='ready-local')return '<span>WeMap SDK · Nền trơn · '+(keyIssue==='config-error'?'Không đọc được cấu hình WeMap':'Chưa cấu hình khóa WeMap')+'</span>';
+  if(status==='fallback')return '<span>Bản đồ dự phòng · GeoJSON</span><button data-act="reconnect">Thử lại WeMap</button>';
+  if(['checking','loading'].includes(status))return '<span>Đang tải bản đồ WeMap…</span>';
   const message={
-    checking:'Đang kiểm tra cấu hình WeMap · Xem trước GeoJSON',
-    loading:stage==='retry'?'Đang kết nối lại WeMap · Xem trước GeoJSON':'Đang kết nối WeMap · Xem trước GeoJSON',
-    missing:'GeoJSON · Chưa cấu hình WeMap',
-    'config-error':'GeoJSON · Không đọc được cấu hình WeMap',
-    'cdn-error':'GeoJSON · Không tải được WeMap SDK',
-    'tile-error':'GeoJSON · Không tải được ô bản đồ WeMap',
-    denied:'GeoJSON · WeMap từ chối truy cập (401/403)',
-    'style-error':'GeoJSON · Không tải được style WeMap',
-    webgl:'GeoJSON · WebGL không khả dụng',
-    error:'GeoJSON · Không kết nối được WeMap'
-  }[status]||'GeoJSON · Xem trước dữ liệu';
-  return '<span>'+message+'</span>';
+    missing:'Chưa cấu hình khóa WeMap.',
+    'config-error':'Không đọc được cấu hình WeMap. Hãy kiểm tra kết nối mạng.',
+    'cdn-error':'Không tải được WeMap SDK. Hãy kiểm tra kết nối mạng.',
+    'tile-error':'Không tải được ô bản đồ WeMap.',
+    denied:'WeMap từ chối truy cập (401/403).',
+    'style-error':'Không tải được nền bản đồ WeMap.',
+    timeout:'WeMap phản hồi quá lâu. Hãy kiểm tra kết nối mạng.',
+    webgl:'Trình duyệt không khởi động được WebGL.'
+  }[status]||'Không kết nối được WeMap. Hãy kiểm tra kết nối mạng.';
+  return '<span>'+message+'</span><button data-act="reconnect">Thử lại</button><button data-act="fallback">Xem bản đồ dự phòng</button>';
 }
 const meta = (s,id)=>{
   const n = fmt(s.spec?.[id]?.count);
@@ -46,7 +44,7 @@ function roadButton(s) {
     const city=s.data.roadsMain?'<small>'+fmt(s.data.roadsMain.features.length)+' đoạn đường chính toàn thành phố.</small>':
       s.overviewError?'<small>Không tải được đường chính toàn thành phố.</small>':'';
     if(!s.ward)return city+'<small>Chọn xã, phường hoặc đặc khu để xem đường nhánh, ngõ và ngách.</small>';
-    if(s.pending.roads)return '<small role="status">Đang tải đường trong khu vực…</small>';
+    if(s.pending.roads)return '<small class="skeleton" role="status" aria-busy="true">Đang tải đường trong khu vực…</small>';
     if(s.errors.roads)return '<button data-act="retry" data-id="roads">Thử tải lại đường</button>';
     if(!s.data.roads?.features.length)return '<small>0 đoạn đường trong bản trích OSM tại đây.</small>';
     return `<button data-act="roads">${fmt(s.data.roads.features.length)} đoạn · ${esc(s.ward.properties.name)} ${icon('right')}</button>`;
@@ -66,39 +64,18 @@ function filter(s,id) {
   return `${field}<small>${esc(s.ward?.properties.name || (s.spec[id].coverage==='osm_extract'?'Bản trích':'Toàn mẫu'))} · ${label}</small>
     <div class="inline"><button data-act="list" data-id="${id}">Xem danh sách ${icon('right')}</button>${s.filters[id]?`<button data-act="reset" data-id="${id}">Xóa bộ lọc</button>`:''}</div>`;
 }
-// Base style choice. Usable only on a WeMap style fetched with a key; otherwise shown disabled with the reason.
-function basemapPicker(s) {
-  const b=s.basemap||{id:'osm-bright',state:'unavailable',failed:new Set()};
-  const live=s.status==='ready'&&!['unavailable'].includes(b.state);
-  const busy=b.state==='switching';
-  const reason=s.status==='ready-local'?'Chưa cấu hình khóa WeMap: đang dùng nền trơn, chưa đổi được nền.':
-    s.status==='ready'?'Phiên này dùng nền WeMap mặc định, không đổi được nền.':
-    'Đang dùng bản xem trước GeoJSON, chưa có nền WeMap.';
-  const name=id=>basemaps.find(x=>x.id===id)?.name||id;
-  const note=!live?reason:busy?'Đang đổi sang nền '+name(b.pending)+'…':
-    b.state==='denied'?'WeMap từ chối nền '+name(b.lastFailed)+' (401/403). Giữ nền '+name(b.id)+'.':
-    b.state==='error'&&b.lastFailed?'Không tải được nền '+name(b.lastFailed)+'. Giữ nền '+name(b.id)+'.':'';
-  const options=basemaps.map(x=>{
-    // Busy radios stay focusable (aria-disabled) so keyboard focus survives the re-render.
-    const off=!live||b.failed?.has(x.id);
-    // Nothing is checked while no WeMap style is drawn: the choice would not be true.
-    const checked=live&&x.id===(busy?b.pending:b.id);
-    return `<label class="basemap${off?' off':''}"><input type="radio" name="basemap" id="basemap-${x.id}" value="${x.id}" ${checked?'checked':''} ${off?'disabled':''} ${busy&&!off?'aria-disabled="true"':''}><span>${esc(x.name)}${b.failed?.has(x.id)?'<small>Không khả dụng</small>':''}</span></label>`;
-  }).join('');
-  return `<fieldset class="basemaps" ${busy?'aria-busy="true"':''} aria-describedby="basemap-note"><legend>Bản đồ nền WeMap</legend><div class="choices">${options}</div><small id="basemap-note" role="status">${esc(note)}</small></fieldset>`;
-}
 function layerPanel(s) {
   const count=ids.filter(id=>s.visible[id]).length;
   const label={province:'Hành chính',roads:'Giao thông & dịch vụ',population:'Dân cư & kinh tế'};
   return titleBar('Lớp dữ liệu',`<span class="counter">${count} / 6</span>`)+ids.map(id=>{
-    const enabled=!!s.visible[id], failed=s.errors[id];
+    const enabled=!!s.visible[id], failed=s.errors[id],busy=!!(s.loadingManifest||s.pending[id]);
     return `${label[id]?`<h3 class="group">${label[id]}</h3>`:''}<div class="layer">
       <button role="switch" data-act="switch" aria-label="${names[id]}" aria-checked="${enabled}" data-id="${id}" ${!s.spec?'disabled':''}>
-      <span class="sym ${id}">${icon(id)}</span><span>${names[id]}<small>${s.pending[id]?'Đang tải…':meta(s,id)}</small></span>
+      <span class="sym ${id}">${icon(id)}</span><span>${names[id]}<small class="${busy?'skeleton':''}" aria-busy="${busy}">${busy?'Đang tải…':s.spec?meta(s,id):'Chưa tải được danh mục'}</small></span>
       <span class="switch"></span></button>
       ${failed?`<div class="error">${failed==='map'?'Không vẽ được lớp':'Không tải được lớp'} ${names[id]} <button class="retry" data-act="retry" data-id="${id}">Thử lại</button></div>`:''}
       ${enabled && !failed && (s.data[id] || s.spec?.[id]?.file==='wards')?filter(s,id):''}</div>${id==='wards'?'<p class="boundary-note">Tắt một lớp ranh để xem riêng. Bật cả hai: viền thành phố và ranh chung cấp xã. Nền WeMap có thể có ranh riêng.</p>':''}`;
-  }).join('')+basemapPicker(s)+`<section class="jumps"><h3>Đến đặc khu</h3>${['11914','11948'].map((code,i)=>`<button data-act="ward" data-id="${code}" class="outline">${icon('poi')}${i?'Bạch Long Vĩ':'Cát Hải'}</button>`).join('')}</section>
+  }).join('')+`<section class="jumps"><h3>Đến đặc khu</h3>${['11914','11948'].map((code,i)=>`<button data-act="ward" data-id="${code}" class="outline">${icon('poi')}${i?'Bạch Long Vĩ':'Cát Hải'}</button>`).join('')}</section>
     <details class="sideLegend" ${s.showKey?'open':''}><summary>Chú giải</summary>${legend(s)}</details>`;
 }
 function legend(s) {
@@ -113,9 +90,9 @@ function legend(s) {
 }
 const unit=(v,label,empty='Chưa có dữ liệu')=>Number.isFinite(v)?fmt(v)+' '+label:empty;
 const row=(a,b)=>`<div class="fact"><dt>${a}</dt><dd>${b}</dd></div>`;
-const pointName=f=>esc(f.properties.name || (groups[f.properties.category]?groups[f.properties.category]+' · Chưa có tên':'Chưa có tên'));
+const pointName=f=>esc((f.properties.category==='rail_station'&&f.properties.name&&!/^ga /i.test(f.properties.name)?'Ga ':'')+(f.properties.name || (groups[f.properties.category]?groups[f.properties.category]+' · Chưa có tên':'Chưa có tên')));
 const pointType=f=>f.properties.verification?'companies':'poi';
-const siteLabels={bank_outlet:'Điểm ngân hàng',retail_outlet:'Điểm bán lẻ',shopping_centre:'Trung tâm thương mại',
+const siteLabels={bank_branch:'Điểm ngân hàng',bank_outlet:'Điểm ngân hàng',retail_outlet:'Điểm bán lẻ',shopping_centre:'Trung tâm thương mại',
  food_service_outlet:'Điểm ăn uống',branded_hotel:'Khách sạn',private_hospital_site:'Cơ sở y tế',fuel_outlet:'Cửa hàng nhiên liệu',
  vehicle_showroom:'Điểm bán xe',postal_outlet:'Bưu cục',commercial_site:'Cơ sở thương mại',industrial_site:'Cơ sở sản xuất',
  business_office:'Văn phòng',named_business_building:'Cơ sở kinh doanh',physical_retail_outlet:'Điểm bán lẻ',logistics_site:'Cơ sở logistics'};
@@ -189,7 +166,7 @@ function detail(s) {
   }
   if (s.point) {
     const p=s.point.properties, id=pointType(s.point);
-    return titleBar(names[id])+(s.returnList?`<button data-act="list" data-id="${id}">${icon('prev')} Về danh sách</button>`:'')+`<h2>${pointName(s.point)}</h2><p class="tag">${esc(evidence(p))}</p>
+    return titleBar(names[id])+(s.returnList?`<button data-act="list" data-id="${id}">${icon('prev')} Về danh sách</button>`:'')+`<h2>${pointName(s.point)}</h2><button data-act="trip">Chỉ đường</button><p class="tag">${esc(evidence(p))}</p>
       <p class="warn">${esc(verification(p))}</p>
       <dl>${row('Nhóm',esc(groups[p.category]||names[id]))}${row('Địa chỉ',esc(p.address || 'Chưa có dữ liệu'))}
       ${row('Khu vực',esc(s.wards.get(p.ward_code)?.properties.name || p.ward_code))}
@@ -236,15 +213,15 @@ const sourceNames={ADMIN_GEOVN:'GeoVN (ranh giới cộng đồng)',LEGAL_202:'N
   OVERTURE:'Overture Maps (CDLA-Permissive-2.0)',HP_HONG_PHAT:'Cổng thông tin Hải Phòng (đối chiếu địa chỉ)',SITES:'Hồ sơ công bố khu đất, cảng',
   HP_ENV:'Thông báo quan trắc môi trường Hải Phòng',GEM:'Global Energy Monitor (CC BY-NC-SA)',HP_INDUSTRY:'Danh sách doanh nghiệp do cơ quan Hải Phòng công bố',
   SITE_REVIEW:'Rà soát điểm cơ sở OSM',SITES_1043:'Hồ sơ điểm cơ sở bổ sung',GAP_OSM:'OpenStreetMap bổ sung vùng thiếu',HUAZHONG:'Overture Maps (điểm bổ sung)',
-  OSM_OVERPASS_1218:'OpenStreetMap · Overpass 18/12 (bổ sung theo xã)'};
+  TARGET19:'Rà địa bàn ít mẫu · OSM và Overture',DEEP19_CDLA:'Tiện ích và cơ sở theo địa bàn · Overture',GAP19_CDLA:'Cơ sở bổ sung ngày 19/12 · Overture và nguồn đối chiếu',WARD18_BUSINESSES:'Đối chiếu cơ sở theo xã · OSM và Overture',WARD18_POI:'Đối chiếu tiện ích theo xã · OSM và Overture',OSM_OVERPASS_1218:'OpenStreetMap · Overpass 18/12 (bổ sung theo xã)'};
 const sourceLabel=id=>`<abbr title="${esc(id)}">${esc(sourceNames[id]||id)}</abbr>`;
 function sources(s) {
   const linked = s.spec?.companies?.linkedPoi;
   const linkedNote = Number.isSafeInteger(linked) && linked>=0 ?
     'Có '+fmt(linked)+' điểm đã tính ở lớp tiện ích. ' : '';
-  const expanded=s.spec?.companies?.source_ids?.includes('EXPAND17_BUSINESSES');
+  const expanded=s.spec?.companies?.source_ids?.some(id=>['EXPAND17_BUSINESSES','WARD18_BUSINESSES'].includes(id));
   const combined=expanded&&Number.isSafeInteger(linked)?s.spec.companies.count+s.spec.poi.count-linked:null;
-  return titleBar('Nguồn dữ liệu')+`<p>Hải Phòng · Địa giới từ 01/07/2025. ${s.local?'Chỉ dùng nội bộ. Dữ liệu được kiểm tra ngày 18/12/2026.':'Tệp mẫu thu ngày 18/12/2026.'}</p>`+
+  return titleBar('Nguồn dữ liệu')+`<p>Hải Phòng · Địa giới từ 01/07/2025. ${s.local?'Chỉ dùng nội bộ. Dữ liệu được kiểm tra ngày '+(s.spec?.companies?.source_ids?.includes('GAP19_CDLA')?'19':'18')+'/12/2026.':'Tệp mẫu thu ngày 18/12/2026.'}</p>`+
     ids.map(id=>`<div class="source"><strong>${names[id]} · ${meta(s,id)}</strong><small>${(s.spec?.[id]?.source_ids||[]).map(sourceLabel).join(' · ')}</small></div>`).join('')+
     (s.coverage?`<p>Có đường tại ${s.coverage.roads} đơn vị, có tiện ích thuộc ${Object.keys(s.spec.poi.categories||{}).length} nhóm đã trích tại ${s.coverage.poi} và có điểm doanh nghiệp mẫu tại ${s.coverage.businesses}. 0 điểm trong bản trích OSM khác với chưa khảo sát doanh nghiệp.</p>`:'')+
     `<p>${link('https://github.com/truongdinh018/GeoVN','GeoVN')} · Ranh giới tham khảo. Hai cấp chưa khớp hoàn toàn, quyền tái phát hành đang được rà soát.</p>

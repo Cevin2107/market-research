@@ -213,7 +213,7 @@ function fontsOf(style) {
   return fonts ? { 'text-font': fonts } : {}
 }
 
-export function createMap({ container, token, mode = 'provider', basemap: wanted, onStatus, onSelect, onLayerError,
+export function createMap({ container, token, mode = 'provider', basemap: wanted, onStatus, onSelect, dropPin, onLayerError,
   onBasemap = () => {}, insets = () => ({}) }) {
   const local = mode === 'local'
   const controller = new AbortController()
@@ -226,7 +226,8 @@ export function createMap({ container, token, mode = 'provider', basemap: wanted
   const rendered = new Map()
   let picked = {}
   const failures = new Map()
-  const listeners = { load: loaded, error: mapError, click: select, webglcontextlost: lost,
+  let baseLoaded = false, hasBaseTile = false
+  const listeners = { sourcedata: observeTile, load: loaded, render: renderedFrame, idle: renderedFrame, error: mapError, click: select, webglcontextlost: lost,
     'style.load': styleLoaded, dragstart: () => { pendingFocus = undefined } }
 
   // SDK gestures interrupt easing themselves. Calling stop during dragstart resets active handlers.
@@ -252,7 +253,9 @@ export function createMap({ container, token, mode = 'provider', basemap: wanted
       offset: [(p.left - p.right) / 2, (p.top - p.bottom) / 2] })
   }
 
+  let markers = []
   function destroy() {
+    markers.forEach(m => m.remove())
     if (closed) return
     closed = true
     controller.abort()
@@ -375,7 +378,8 @@ export function createMap({ container, token, mode = 'provider', basemap: wanted
     }
   }
 
-  function select({ point }) {
+  function select({ point, lngLat }) {
+    if (ready && lngLat && dropPin?.(lngLat)) return
     if (!ready) return
     const targets = ['companies', 'group', 'poi', 'wards', 'population']
       .filter(id => state.visible[id === 'group' ? 'companies' : id] && map.getLayer('hp-' + id))
@@ -415,8 +419,25 @@ export function createMap({ container, token, mode = 'provider', basemap: wanted
     }
   }
 
+  function observeTile(event) {
+    if (closed || ready || local || !event.tile || event.sourceId?.startsWith('hp-')) return
+    if (event.tile.state === 'loaded' && ['raster', 'vector'].includes(event.source?.type)) hasBaseTile = true
+  }
+
   function loaded() {
     if (closed || ready) return
+    baseLoaded = true
+    if (local || typeof map.triggerRepaint !== 'function') renderedFrame()
+    else map.triggerRepaint()
+  }
+  function renderedFrame() {
+    if (closed || ready || !baseLoaded) return
+    if (!local && (map.areTilesLoaded?.() === false || map.loaded?.() === false)) return
+    // An SDK can finish loading even if every tile returned 404.
+    if (!local && map.areTilesLoaded && !hasBaseTile) {
+      if (map.queryRenderedFeatures?.().length) hasBaseTile = true
+      else return
+    }
     clearTimeout(timer)
     ready = true
     font = fontsOf(map.getStyle())
@@ -504,7 +525,7 @@ export function createMap({ container, token, mode = 'provider', basemap: wanted
       if (closed) return
       if (gl.supported?.() === false) return lost()
       stage = 'sdk'
-      timer = setTimeout(() => stop('error'), 25000)
+      timer = setTimeout(() => stop(baseLoaded && !hasBaseTile ? 'tile-error' : 'timeout'), 25000)
       let styleOptions = local ? { style: localStyle() } : { accessToken: token.trim() }
       if (mode === 'rest' || mode === 'auto') {
         try {
@@ -546,6 +567,28 @@ export function createMap({ container, token, mode = 'provider', basemap: wanted
 
   start()
   return {
+    itinerary(stops, line) {
+      if (!ready || closed) return
+      markers.forEach(m => m.remove())
+      markers = []
+      stops.forEach((stop,i) => {
+        if (!stop) return
+        const el = document.createElement('div')
+        el.className = 'tripMarker'
+        el.textContent = i ? 'B' : 'A'
+        markers.push(new globalThis.wemapgl.Marker({element:el}).setLngLat(stop.xy).addTo(map))
+      })
+      const data = {type:'FeatureCollection',features:line ? [
+        {type:'Feature',properties:{},geometry:{type:'LineString',coordinates:line}}
+      ] : []}
+      const source = map.getSource('trip')
+      if (source) source.setData(data)
+      else if (line) {
+        map.addSource('trip',{type:'geojson',data})
+        map.addLayer({id:'trip-outline',source:'trip',type:'line',paint:{'line-color':'#ffffff','line-width':8}})
+        map.addLayer({id:'trip',source:'trip',type:'line',paint:{'line-color':'#145ee6','line-width':5}})
+      }
+    },
     update(next) { state = next; render() },
     home() { focus(null) },
     zoom(delta) {

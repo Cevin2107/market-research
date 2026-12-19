@@ -18,7 +18,7 @@ let allowedCache={mtime:-1,allowed:new Set()};
 async function allowList(){
   const {mtimeMs}=await stat('dist/data/manifest.json');
   if(mtimeMs===allowedCache.mtime)return allowedCache.allowed;
-  const allowed = new Set(['index.html','app.js','domain.js','views.js','icons.js','wemap.js','preview.js','atlas.css',
+  const allowed = new Set(['index.html','app.js','domain.js','views.js','icons.js','wemap.js','preview.js','navigation.js','atlas.css',
     'data-quality-report.md','source-registry.md','data/manifest.json',
     ...['province','wards','population','roads','poi','businesses'].map(id=>'data/'+id+'.geojson')]);
   const manifest=JSON.parse(await readFile('dist/data/manifest.json'));

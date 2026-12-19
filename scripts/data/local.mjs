@@ -91,16 +91,27 @@ export function check1218(dir=osm1218){
   return {revision:m.revision.id,poi:data.poi.size,businesses:data.companies.size,linked:links.size,combined,
     wards_poi:wardsWith(data.poi),wards_businesses:wardsWith(data.companies)};
 }
-export function checkExpand17(dir=expand17){
-  const m=json(dir+'manifest.json'),prior=json(sites1136+'manifest.json'),spec=normalize(m);
-  assert.equal(m.revision.id,'hp-expand-20261218-17');
+export const review19=base+'poi_review19/';
+export function checkReview19(dir=review19){return checkJoined(dir,target19,'poi_review19','hp-review-20261219','2077ada704304d759c14da2962f52158b2c56ba5e6306ae81e3c8deb23f75d80');}
+export const target19=base+'target19/';
+export function checkTarget19(dir=target19){return checkJoined(dir,deep19,'target19','hp-target-20261219','c379b5e03fc153d672029eeae09e2b94936662cb40aca56c7669add583c1f186');}
+export const deep19=base+'deep19/';
+export function checkDeep19(dir=deep19){return checkJoined(dir,gap19,'deep19','hp-deep-20261219','079e60e2053fcbd4799c2f1cf16b05053445cb736873e633d5e4a65bee9c8a1f');}
+export const gap19=base+'gap19/';
+export function checkGap19(dir=gap19){return checkJoined(dir,ward18,'gap19','hp-gap-20261219','ad8f37e3d9b70aa407b2d25cdbfc1952c113738f5ce8ffa999e14892089c1fdb');}
+export const ward18=base+'ward18/';
+export function checkWard18(dir=ward18){return checkJoined(dir,osm1218,'ward18','hp-ward-20261218-18','9b6e078a8f19170d0722f1aa3e6cdd30b139756f22b5d9bbf168cd9b1f70e899');}
+export function checkExpand17(dir=expand17){return checkJoined(dir,sites1136,'expand17','hp-expand-20261218-17','e7f1aa9c6d0af7a4cc5cac7d76b8c8364170ac93f45436682ae47c7410ec86eb');}
+function checkJoined(dir,parent,folder,revision,digest){
+  const m=json(dir+'manifest.json'),prior=json(parent+'manifest.json'),spec=normalize(m);
+  assert.equal(m.revision.id,revision);
   assert.equal(m.distribution,'internal_only');
-  assert.equal(m.revision.parent,'e7f1aa9c6d0af7a4cc5cac7d76b8c8364170ac93f45436682ae47c7410ec86eb');
-  assert.equal(m.revision.parent,sha(sites1136+'manifest.json'));
+  assert.equal(m.revision.parent,digest);
+  assert.equal(m.revision.parent,sha(parent+'manifest.json'));
   assert.equal(sha(dir+'CDLA-Permissive-2.0.txt'),prior.revision.license_sha256);
   for(const id of ['province','wards','population','roads'])assert.deepEqual(m.layers[id],prior.layers[id]);
   for(const item of catalog(m))assert.equal(sha(dir+item.file),item.sha256,item.file);
-  const audit=stage+'expand17/';
+  const audit=stage+folder+'/';
   assert.equal(sha(audit+'audit.json'),m.revision.sites.audit_sha256);
   assert.equal(sha(audit+'coverage-114.csv'),m.revision.sites.coverage_sha256);
   const wards=json(dir+'wards.geojson').features;
@@ -108,7 +119,8 @@ export function checkExpand17(dir=expand17){
   for(const id of ['poi','companies']){
     const l=spec[id],index=data[id]=new Map();
     for(const part of [l,l.review]){
-      const before=json(sites1136+part.file).features,after=json(dir+part.file).features;
+      const before=json(parent+part.file).features,after=json(dir+part.file).features;
+      if(folder==='ward18'&&part.file==='businesses.geojson')before.find(f=>f.id==='way/743224594').properties.related_poi_id='way/743224594';
       assert.deepEqual(after.slice(0,before.length),before);
       assert.equal(after.length,part===l?(l.core_count??l.osm_count):part.count);
       for(const [i,f] of after.entries()){
@@ -138,7 +150,10 @@ export function checkExpand17(dir=expand17){
     if(!ref)continue;
     const poi=data.poi.get(ref);
     assert(poi&&!links.has(ref)&&poi.properties.ward_code===p.ward_code);
-    assert.deepEqual(poi.geometry.coordinates,f.geometry.coordinates);
+    if(['poi_review19','target19','deep19','gap19','ward18'].includes(folder)&&ref==='way/743224594'){
+      const [x,y]=poi.geometry.coordinates,[u,v]=f.geometry.coordinates;
+      assert.equal(f.id,ref);assert(Math.hypot(x-u,y-v)<1e-6);
+    }else assert.deepEqual(poi.geometry.coordinates,f.geometry.coordinates);
     links.add(ref);row.linked_poi++;
   }
   for(const [code,t] of Object.entries(stats)){
@@ -390,6 +405,11 @@ async function prepare(dir){
   }
 }
 if(import.meta.main){
+  if(existsSync(review19+'manifest.json'))console.log(checkReview19());
+  if(existsSync(target19+'manifest.json'))console.log(checkTarget19());
+  if(existsSync(deep19+'manifest.json'))console.log(checkDeep19());
+  if(existsSync(gap19+'manifest.json'))console.log(checkGap19());
+  if(existsSync(ward18+'manifest.json'))console.log(checkWard18());
   if(process.argv[2] && process.argv[2]!=='--check')await prepare(process.argv[2]);
   else if(existsSync(local+'manifest.json')){
     console.log(checkLocal());

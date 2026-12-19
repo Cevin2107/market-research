@@ -4,7 +4,7 @@ export const names = {
 };
 export const ids = Object.keys(names);
 export const pointIds = ['poi','companies'];
-export const groups = {bank:'Ngân hàng', hotel:'Khách sạn', restaurant:'Nhà hàng', school:'Trường học',
+export const groups = {track:'Đường chạy',pier:'Cầu tàu',bank:'Ngân hàng', hotel:'Khách sạn', restaurant:'Nhà hàng', school:'Trường học',
   cafe:'Quán cà phê', convenience:'Cửa hàng tiện lợi', attraction:'Điểm tham quan', pharmacy:'Nhà thuốc',
   supermarket:'Siêu thị', hospital:'Bệnh viện', marketplace:'Chợ', mall:'Trung tâm thương mại',
   clinic:'Phòng khám',museum:'Bảo tàng',kindergarten:'Mầm non',college:'Đào tạo và bồi dưỡng',university:'Đại học',dentist:'Nha khoa',

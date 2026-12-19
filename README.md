@@ -1,5 +1,38 @@
 # Market Research Hải Phòng · Atlas MVP cục bộ
-## hp-sites-20261218-1136 · bản nội bộ hiện hành
+
+## hp-deep-20261219 · bản nội bộ hiện hành
+
+Rà 114 địa bàn, có 6.207 POI và 1.030 cơ sở. 515 liên kết giữa hai lớp cho 6.722 địa điểm sau khi trừ giao đã biết. Bổ sung 1.154 tiện ích ở 108 đơn vị, 133 cơ sở ở 42 đơn vị. Trong số cơ sở bổ sung, 116 điểm liên kết POI, 17 vị trí riêng. Vĩnh Thuận có 4 cơ sở. Bạch Long Vĩ chưa có mẫu cơ sở đủ căn cứ.
+
+Nguồn tọa độ Overture Maps Foundation, Meta và Microsoft, Places 2026-12-16.0, CDLA-Permissive-2.0. Dữ liệu bổ sung nằm trong hai tệp cần rà soát. Đối chiếu tên và khu vực từ trang đơn vị, danh mục dịch vụ, di tích và hồ sơ công khai khi có. 19 cơ sở có liên kết tham chiếu thêm. Các cơ sở còn lại phân loại theo tên và nhóm dịch vụ của nguồn, không xác nhận đăng ký hoặc hoạt động. Kiểm tra mã, vị trí trong ranh xã, trùng ID, tên và khoảng cách. Chưa xác minh thực địa. 81 bản ghi nằm ngoài ranh thành phố nhưng thuộc đúng một đơn vị cấp xã.
+
+Dùng npm run build -- --gap19 để khôi phục bản trước. Dùng npm run build để chọn deep19.
+
+### Lịch sử
+
+## hp-gap-20261219 · nội bộ
+
+Có 897 điểm cơ sở trên 112/114 đơn vị, tăng 26 điểm tại 24 địa bàn trước đây chưa có mẫu. Vĩnh Thuận và Bạch Long Vĩ còn thiếu mẫu. 12 trong 26 điểm đã có ở lớp POI. Hai lớp có 5.551 địa điểm sau khi trừ 399 liên kết đã biết. 5.053 tiện ích và bốn lớp còn lại giữ nguyên.
+
+Tất cả 26 điểm mới dùng tọa độ Overture Maps Foundation, Meta, Places 2026-12-16.0, CDLA-Permissive-2.0. Giữ riêng trong sites-cdla.geojson ở trạng thái cần rà soát. Tên và khu vực được đối chiếu với trang đơn vị, hồ sơ, danh mục dịch vụ hoặc điểm bán. Nguồn danh mục có thể dùng chung dữ liệu. Mức tin cậy từ 0,70 là chỉ số của nguồn, không phải sai số GPS. Chưa xác minh thực địa, tình trạng hoạt động hoặc số pháp nhân.
+
+Dùng npm run build -- --ward18 để trở lại bản trước. Dùng npm run build -- --gap19 để chọn gap19.
+
+
+## hp-ward-20261218-18 · lịch sử
+
+Bản nền hp-osm-20261218-1218 có 3.679 tiện ích và 438 cơ sở. Bản này có 5.053 tiện ích ở 114/114 địa bàn và 871 cơ sở ở 88/114 địa bàn. Khi gộp hai lớp, trừ 387 liên kết đã biết còn 5.537 địa điểm. Đã sửa liên kết Hồng Phát cùng OSM way/743224594, giữ tọa độ gốc. Có 26 địa bàn chưa có mẫu cơ sở. Những điểm được ghi nhận trên bản đồ có thể thuộc cùng chuỗi, chưa xác minh pháp nhân hay hoạt động.
+
+- © OpenStreetMap contributors, ODbL 1.0. Trích xuất Geofabrik Việt Nam 16/12/2026 bổ sung 315 POI, 84 cơ sở. Hai vùng leisure=park ở Bạch Long Vĩ chỉ có thẻ loại. Không gán tên, không di chuyển bến tàu ngoài ranh.
+- Overture Maps Foundation, Meta và Microsoft, CDLA-Permissive-2.0, bản 2026-12-16.0. Tệp cần rà soát riêng bổ sung 1.059 POI và 349 cơ sở. Đối chiếu tên với loại, tọa độ với đúng một xã, loại trùng theo mã, tên và khoảng cách. Ngưỡng tin cậy nguồn từ 0,85 cho cơ sở, trường, bệnh viện, di tích và chùa, từ 0,90 cho nhóm POI còn lại. Chưa khảo sát thực địa.
+- Tổng tăng 1.374 POI gồm 300 điểm chưa có tên. Trong 433 cơ sở thêm có 198 liên kết POI. Có 77 bản ghi ngoài đường bao thành phố nhưng thuộc đúng một địa bàn. Không điều chỉnh ranh.
+- CSV trong Git khác bản gốc máy trước đây và có sáu dòng khác lớp dân số về dân số hoặc diện tích. Lớp dân số giữ nguyên dữ liệu của osm1218.
+
+Dùng npm run build -- --osm1218 để trở về dữ liệu của main. Dùng npm run build -- --ward18 để chọn ward18.
+
+### Lịch sử
+
+## hp-sites-20261218-1136 · bản nội bộ trước
 
 144 điểm cơ sở tại 48/114 đơn vị. Thêm Đức Minh, Vincom Royal Island, V52 và kho CFS Maersk từ OSM (© OpenStreetMap contributors, ODbL 1.0). Tệp sites-cdla.geojson riêng có thêm khu nhà xưởng Huazhong từ Meta, Overture Maps Foundation (CDLA-Permissive-2.0). Hồ sơ HEZA ghi nhận Fu Ming thuê một phần khu đất. Chưa xác minh hoạt động hiện tại. Không dùng để đếm pháp nhân.
 

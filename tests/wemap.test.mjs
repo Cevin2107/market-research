@@ -357,14 +357,9 @@ test('all statuses have six switches, no renderer picker or manual credential co
     const markup=layerPanel(s)+notice(status)+sources(s)
     assert.equal((markup.match(/role="switch"/g)||[]).length,6)
     assert.doesNotMatch(markup,/data-act="(?:basemap|help|sdk-local|sdk-preview|restore-base)"|browser-credential|connection-mode/)
-    // The base style picker is always labelled; it is usable only on a keyed WeMap style.
-    assert.match(markup,/<legend>Bản đồ nền WeMap<\/legend>/)
-    const radios=markup.match(/<input type="radio" name="basemap"[^>]*>/g)
-    assert.equal(radios.length,6)
-    assert.ok(radios.every(r=>/disabled/.test(r)))
-    assert.match(markup,status==='ready-local'?/Chưa cấu hình khóa WeMap/:status==='ready'?/nền WeMap mặc định/:/GeoJSON/)
+    assert.doesNotMatch(markup,/name="basemap"|class="basemaps"/);
     if(status==='ready')assert.equal(notice(status),'')
-    else if(!['checking','loading','ready-local'].includes(status))assert.match(notice(status),/GeoJSON/)
+    else if(!['checking','loading','ready-local'].includes(status))assert.match(notice(status),/Thử lại.*Xem bản đồ dự phòng/)
   }
 })
 test('touch and mouse drag do not reset the active SDK gesture',async t=>{
