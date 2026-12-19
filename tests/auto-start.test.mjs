@@ -84,6 +84,7 @@ test('fresh Atlas entry automatically mounts SDK and offers manual GeoJSON on co
   await wait(()=>element('#mapGate').innerHTML.includes('401/403'));
   assert.equal(element('#viewport').classList.contains('live'),false);assert.equal(maps.length,1);assert.ok(maps[0].removed);
   assert.equal(element('#search').disabled,false);
+  // No key: project layers still render through WeMap GL JS on a plain local style.
   windowEvents.get('pagehide')();config='missing';windowEvents.get('pageshow')({persisted:true});
   await wait(()=>element('#mapGate').innerHTML.includes('Chưa cấu hình khóa WeMap'));
   assert.equal(element('#preview').hidden,true);
