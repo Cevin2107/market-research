@@ -21,24 +21,18 @@
   <div id="lookup">
     <div class="field"><span data-icon="search"></span>
       <input id="search" type="text" role="combobox" aria-controls="suggestions" aria-autocomplete="list" aria-expanded="false" autocomplete="off" aria-label="Tìm địa điểm, địa chỉ, xã hoặc mã" placeholder="Tìm địa điểm, địa chỉ…" disabled>
-      <button id="tripToggle">Chỉ đường</button><kbd aria-hidden="true">/</kbd>
+      <kbd aria-hidden="true">/</kbd>
       <button data-act="clear" aria-label="Xóa tìm kiếm" hidden><span data-icon="x"></span></button>
     </div>
-    <div id="suggestions" aria-busy="false" role="listbox" hidden></div>
+    <div id="suggestions" class="options" aria-label="Gợi ý tìm kiếm" aria-busy="false" role="listbox" hidden></div>
   </div>
   <nav aria-label="Tra cứu">
     <button data-act="layers" aria-controls="layers" aria-expanded="false"><span data-icon="layers"></span>Lớp dữ liệu <b id="active"></b></button>
+    <button data-act="directions" aria-controls="trip" aria-expanded="false"><span data-icon="route"></span>Chỉ đường</button>
     <button data-act="directory" aria-controls="directory" aria-expanded="false"><span data-icon="table"></span>Danh mục</button>
   </nav>
   <button data-act="sources" aria-label="Nguồn dữ liệu" class="outline"><span data-icon="database"></span><span>Nguồn dữ liệu</span></button>
 </header>
-<section id="itinerary" aria-label="Chỉ đường" hidden>
-  <div><button data-stop="0"></button><button data-pin="0">Ghim A</button>
-  <button data-stop="1"></button><button data-pin="1">Ghim B</button></div>
-  <div><button id="swap">Đảo chiều</button><button id="go">Tìm đường</button>
-  <button id="tripClose" aria-label="Đóng chỉ đường">Đóng</button></div>
-  <output id="tripStatus" aria-live="polite"></output>
-</section>
 <div id="notice" role="status" aria-live="polite" hidden></div>
 <main>
   <aside hidden id="layers" aria-label="Lớp dữ liệu"></aside>
@@ -54,11 +48,43 @@
       </div>
       <button id="legend-toggle" data-act="legend" aria-controls="legend"><span data-icon="layers"></span>Chú giải</button>
       <div id="legend" hidden></div>
+      <section id="guide" aria-labelledby="guideTitle" hidden>
+        <h2 id="guideTitle" tabindex="-1">Bắt đầu nhanh</h2>
+        <p>Tra cứu địa điểm, dân số và doanh nghiệp tại 114 xã, phường, đặc khu của Hải Phòng.</p>
+        <ul>
+          <li><b>Tìm:</b> gõ tên, hoặc loại kèm khu vực, ví dụ “nhà thuốc Kiến An”.</li>
+          <li><b>Xem một nơi:</b> bấm vào xã, phường trên bản đồ để mở số liệu.</li>
+          <li><b>Thêm dữ liệu:</b> bật Điểm tiện ích, Dân số hoặc Doanh nghiệp trong Lớp dữ liệu.</li>
+        </ul>
+        <small>“Cần rà soát” là điểm lấy từ nguồn mở, chưa kiểm tra thực tế.</small>
+        <button data-act="guide-close" class="outline">Đã hiểu</button>
+      </section>
       <div class="foot"><span id="credit">GeoVN</span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a><span>ODbL 1.0</span><a href="https://docs.overturemaps.org/attribution/" target="_blank" rel="noopener">Overture</a><a href="https://github.com/HuyChuong/vietnam-administrative-units" target="_blank" rel="noopener">Địa Chỉ Việt CC BY 4.0</a></div>
     </div>
     <section id="directory" aria-label="Danh mục đơn vị hành chính" hidden></section>
   </section>
   <aside hidden id="detail" aria-label="Chi tiết" tabindex="-1" hidden></aside>
+  <aside hidden id="trip" aria-label="Chỉ đường">
+    <div class="bar"><h2 id="tripTitle" tabindex="-1">Chỉ đường</h2>
+      <button data-act="collapse" aria-expanded="true" aria-label="Thu gọn"><span data-icon="right"></span></button>
+      <button data-act="close" class="close" aria-label="Đóng chỉ đường"><span data-icon="x"></span></button></div>
+    <div class="stops">
+      <div class="stop"><b class="mark" aria-hidden="true">A</b>
+        <div class="field"><input id="trip-a" type="text" role="combobox" aria-controls="trip-a-list" aria-autocomplete="list" aria-expanded="false" autocomplete="off" aria-label="Điểm đi" placeholder="Nhập điểm đi">
+          <button data-wipe="0" aria-label="Xóa điểm đi" hidden><span data-icon="x"></span></button></div>
+        <button data-pin="0" aria-pressed="false" aria-label="Ghim điểm đi trên bản đồ" title="Ghim điểm đi trên bản đồ"><span data-icon="poi"></span></button></div>
+      <div class="options" id="trip-a-list" role="listbox" aria-label="Gợi ý điểm đi" aria-busy="false" hidden></div>
+      <div class="stop"><b class="mark" aria-hidden="true">B</b>
+        <div class="field"><input id="trip-b" type="text" role="combobox" aria-controls="trip-b-list" aria-autocomplete="list" aria-expanded="false" autocomplete="off" aria-label="Điểm đến" placeholder="Nhập điểm đến">
+          <button data-wipe="1" aria-label="Xóa điểm đến" hidden><span data-icon="x"></span></button></div>
+        <button data-pin="1" aria-pressed="false" aria-label="Ghim điểm đến trên bản đồ" title="Ghim điểm đến trên bản đồ"><span data-icon="poi"></span></button></div>
+      <div class="options" id="trip-b-list" role="listbox" aria-label="Gợi ý điểm đến" aria-busy="false" hidden></div>
+      <button id="swap"><span data-icon="swap"></span>Đảo chiều</button>
+    </div>
+    <p id="tripStatus" role="status" aria-live="polite"></p>
+    <button id="tripRetry" class="outline" hidden>Thử lại</button>
+    <div id="tripResult" hidden></div>
+  </aside>
 </main>
 <dialog id="sources" aria-label="Nguồn dữ liệu"></dialog>
 <noscript>Vui lòng bật JavaScript để tra cứu dữ liệu.</noscript>

@@ -138,6 +138,8 @@ test('reduced motion applies to bounds, points, clusters, zoom and home', async 
   h.adapter.zoom(1)
   h.adapter.home()
   assert.deepEqual(fit.mock.calls.map(c=>c.arguments[1].duration),[0,0,0])
+  // Padding kept by the SDK would be added again to the next offset and push a searched place off screen.
+  assert(fit.mock.calls.every(c=>c.arguments[1].retainPadding===false))
   assert.deepEqual(ease.mock.calls.map(c=>c.arguments[0].duration),[0,0])
   assert.deepEqual(ease.mock.calls[0].arguments[0].offset,[0,-130])
   assert.equal(zoom.mock.calls[0].arguments[1].duration,0)

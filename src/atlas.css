@@ -36,11 +36,9 @@ main{--detail:min(338px,32vw);--lift:0px;display:grid;grid-template-columns:310p
 .field input{border:0;flex:1;outline:none;width:100%;background:none;padding:0;color:var(--ink);font-size:15px}
 .field button{padding:0 4px;background:none}
 kbd{border:1px solid var(--line);padding:1px 7px;border-radius:6px;background:white}
-#suggestions{position:absolute;top:calc(100% + 6px);left:0;right:0;max-height:min(48dvh,392px);overflow:auto;padding:4px;border-radius:10px;border:1px solid var(--line);box-shadow:0 6px 20px #14283f18;background:white}
-#suggestions button{width:100%;justify-content:space-between;text-align:left;color:var(--ink)}
-#suggestions p{margin:12px}
-#layers,#detail,dialog,.rows,#legend{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#b9c8d2 transparent}
-#layers,#detail{background:white;padding:0 18px 18px;z-index:3}
+#suggestions{position:absolute;top:calc(100% + 6px);left:0;right:0;max-height:min(70dvh,600px);overflow:auto;padding:4px;border-radius:10px;border:1px solid var(--line);box-shadow:0 6px 20px #14283f18;background:white}
+#layers,#detail,#trip,dialog,.rows,#legend{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#b9c8d2 transparent}
+#layers,#detail,#trip{background:white;padding:0 18px 18px;z-index:3}
 #layers{border-right:1px solid var(--line)}
 .group,.jumps h3{font-size:11px;letter-spacing:1.15px;text-transform:uppercase;color:#57707e;margin:20px 0 4px}
 #layers>.group:first-of-type{margin-top:12px}
@@ -91,8 +89,17 @@ summary{padding:13px 0;font-weight:600}
 #notice button{min-height:28px;padding:0 8px;font-size:12px;background:var(--tint)}
 @media(max-width:720px){#notice{padding:3px 12px;font-size:11.5px}}
 .foot{pointer-events:none}
+abbr[title]{text-decoration:none}
+#guide{position:absolute;z-index:2;top:16px;left:16px;width:min(340px,calc(100% - 32px));max-height:calc(100% - 120px);overflow:auto;background:white;border:1px solid #213b4617;border-radius:14px;box-shadow:0 8px 32px #10425518;padding:14px 18px 16px}
+#guide h2{font-size:17px}
+#guide h2:focus{outline:none}
+#guide p{margin:6px 0 8px}
+#guide ul{margin:0 0 10px;padding-left:18px}
+#guide li{margin:5px 0}
+#guide button{margin-top:12px;width:100%}
+.guideOpen{width:100%;margin-top:14px;font-size:13px}
 .foot a{pointer-events:auto}
-#controls,#legend-toggle,#legend,#detail{position:absolute;background:white;border-radius:14px;box-shadow:0 2px 5px #1738440a,0 6px 22px #16394712;border:1px solid #213b4617}
+#controls,#legend-toggle,#legend,#detail,#trip{position:absolute;background:white;border-radius:14px;box-shadow:0 2px 5px #1738440a,0 6px 22px #16394712;border:1px solid #213b4617}
 #controls{right:18px;bottom:38px;overflow:hidden}
 #controls button{width:44px;font-size:21px;border-radius:0}
 #controls button+button{border-top:1px solid var(--soft)}
@@ -112,15 +119,15 @@ summary{padding:13px 0;font-weight:600}
 .top{background:#f4f7fa;font-size:13px;font-weight:600;position:sticky;top:0;min-height:40px;color:var(--muted);border-top:1px solid var(--soft)}
 .pager{padding:4px 14px;justify-content:flex-end;border-top:1px solid var(--soft);font-size:13px;font-variant-numeric:tabular-nums}
 .pager small{margin-right:auto}
-#detail{width:var(--detail);top:16px;right:16px;max-height:calc(100% - 52px);overflow-wrap:anywhere;box-shadow:0 8px 32px #10425518}
-#detail .bar h2{font-size:19px;flex:1}
+#detail,#trip{width:var(--detail);top:16px;right:16px;max-height:calc(100% - 52px);overflow-wrap:anywhere;box-shadow:0 8px 32px #10425518}
+#detail .bar h2,#trip .bar h2{font-size:19px;flex:1}
 #detail .outline{width:100%}
 #detail p{font-size:13px}
 #detail .bar{margin-bottom:12px}
 #road-kind{width:100%}
 .highlight{margin-top:12px}
 .bar .close{width:44px;flex:none}
-#detail .bar,dialog .bar{border-bottom:1px solid var(--soft);min-height:58px;margin-bottom:18px}
+#detail .bar,#trip .bar,dialog .bar{border-bottom:1px solid var(--soft);min-height:58px;margin-bottom:18px}
 #detail>h2{margin:6px 0 18px}
 .highlight,.warn{background:var(--tint);color:var(--action);border-radius:8px;padding:15px}
 .highlight strong{font-size:22px}
@@ -172,8 +179,26 @@ i.poi{border-radius:50%;background:#B45309}
   main{grid-template-columns:265px minmax(0,1fr);--detail:260px}
   #layers{font-size:13px;padding-inline:12px}
   .jumps button{padding:0 5px}
-  #detail{top:88px;max-height:calc(100% - 120px)}
+  #detail,#trip{top:88px;max-height:calc(100% - 120px)}
   .with-detail #controls{display:flex;bottom:86px}
+  main:has(#trip:not([hidden])){--detail:320px}
+}
+/* Between phone and tablet the panel leaves too little room on its left for right-aligned buttons. */
+@media(min-width:721px) and (max-width:820px){
+  main:has(#trip:not([hidden])){--detail:290px}
+  .with-detail #controls{right:auto;left:8px}
+  .with-detail #legend-toggle{left:8px}
+}
+/* Phones held sideways: use the full height and keep the field being typed in on screen. */
+@media(min-width:721px) and (max-height:520px){
+  header{height:56px}
+  #detail,#trip{top:6px;max-height:calc(100% - 12px)}
+  #detail .bar,#trip .bar{min-height:46px;margin-bottom:8px}
+  /* Collapsed, not removed: choosing the second stop moves focus to the title, which brings the bar back. */
+  #trip:has(input:focus) .bar{height:0;min-height:0;margin:0;border:0;overflow:hidden}
+  #trip:has(input:focus){padding-top:10px}
+  #guide{top:6px;max-height:calc(100% - 12px);padding:10px 16px 12px}
+  #guide p,#guide small{display:none}
 }
 @media(max-width:720px){
   body{padding-bottom:calc(58px + env(safe-area-inset-bottom))}
@@ -188,50 +213,60 @@ i.poi{border-radius:50%;background:#B45309}
   .field input,select,input{font-size:16px}
   .field input::placeholder{font-size:14px}
   nav{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid var(--line);padding:6px 12px calc(7px + env(safe-area-inset-bottom))}
-  nav button{flex:1;padding:0 4px;gap:6px}
-  nav [data-act=layers]{display:flex;background:var(--teal);color:white}
-  nav [data-act=layers]:hover:not(:disabled){background:var(--action)}
-  #active{background:white;color:var(--action);border-radius:5px;padding:0 5px;font-size:12px}
+  nav button{flex:1 1 auto;padding:0 6px;gap:5px;font-size:13px;white-space:nowrap}
+  nav{gap:4px}
+  nav svg{width:18px}
+  nav [data-act=layers]{display:flex}
+  #active{background:var(--teal);color:white;border-radius:5px;padding:0 5px;font-size:12px}
+  nav [aria-expanded=true]{background:var(--teal);color:white}
+  nav [aria-expanded=true]:hover:not(:disabled){background:var(--action)}
+  nav [aria-expanded=true] #active{background:white;color:var(--action)}
   main{grid-template-columns:100%;--sheet-height:min(41dvh,350px)}
   main.sheet{--lift:var(--sheet-height)}
   main.sheet.folded{--lift:64px}
   #stage{grid-column:1}
   .foot{justify-content:center;padding:3px 4px;gap:3px;font-size:9.5px;white-space:nowrap;bottom:var(--lift)}
   .live .foot{right:0}
+  /* Taller touch area without a taller strip. */
+  .foot a{position:relative}
+  .foot a:before{content:"";position:absolute;inset:-12px -2px -5px}
+  #guide{top:10px;left:10px;width:calc(100% - 20px);max-height:calc(100% - 100px)}
   #controls,.with-detail #controls{right:10px;bottom:calc(30px + var(--lift))}
   .sheet #controls{display:flex}
   #legend-toggle{left:10px;bottom:calc(30px + var(--lift))}
   #legend{left:10px;bottom:calc(82px + var(--lift));max-height:calc(100% - 155px - var(--lift))}
-  #detail,#layers{position:absolute;inset:auto 0 0;width:100%;height:var(--sheet-height);max-height:none;border:0;border-top:1px solid var(--line);border-radius:18px 18px 0 0;box-shadow:0 -6px 20px #0f3b5014}
+  #detail,#trip,#layers{position:absolute;inset:auto 0 0;width:100%;height:var(--sheet-height);max-height:none;border:0;border-top:1px solid var(--line);border-radius:18px 18px 0 0;box-shadow:0 -6px 20px #0f3b5014}
   .sheet #legend{width:min(224px,68vw);max-height:max(100px,calc(100% - 156px - var(--lift)))}
   #layers .close,aside [data-act=collapse]{display:flex}
   aside [data-act=collapse]{margin-left:auto;flex:none}
   [data-act=collapse] svg{transform:rotate(90deg)}
   .compact [data-act=collapse] svg{transform:rotate(-90deg)}
-  #layers .bar,#detail .bar{height:64px;gap:2px}
+  #layers .bar,#detail .bar,#trip .bar{height:64px;gap:2px}
   #detail .bar h2{font-size:17px}
   .sheet #legend-toggle{font-size:13px}
   .sheet #legend-toggle,.sheet #controls{border-radius:12px}
-  #layers.compact,#detail.compact{height:64px;overflow:hidden}
+  #layers.compact,#detail.compact,#trip.compact{height:64px;overflow:hidden}
+  /* Typing needs the room: the sheet fills the map area while a field has focus. */
+  #trip:has(input:focus){height:100%;border-radius:0}
   .compact>:not(.bar){visibility:hidden}
   dialog{width:100%;max-width:100%;max-height:92dvh;margin:auto 0 0;border-radius:14px 14px 0 0}
 }
 @media(prefers-reduced-motion:no-preference){
-  #detail,#legend,#suggestions{transition:transform .23s ease-out,opacity .16s,display .23s allow-discrete}
-  #detail[hidden]{opacity:0;transform:translateX(20px)}
+  #detail,#trip,#legend,#suggestions{transition:transform .23s ease-out,opacity .16s,display .23s allow-discrete}
+  #detail[hidden],#trip[hidden]{opacity:0;transform:translateX(20px)}
   #legend,#suggestions{transition-duration:.15s}
   #legend[hidden],#suggestions[hidden]{opacity:0;transform:translateY(5px)}
   [hidden]{pointer-events:none}
   @starting-style{
-    #detail{opacity:0;transform:translateX(20px)}
+    #detail,#trip{opacity:0;transform:translateX(20px)}
     #legend,#suggestions{opacity:0;transform:translateY(5px)}
   }
   .scale,.key{animation:reveal .15s ease-out}
   @keyframes reveal{from{opacity:.4}}
   @media(max-width:720px){
-    #detail,#layers{transition:transform .23s ease-out,height .23s ease-out,display .23s allow-discrete}
-    #detail[hidden],#layers[hidden]{opacity:1;transform:translateY(100%)}
-    @starting-style{#detail,#layers{transform:translateY(100%)}}
+    #detail,#trip,#layers{transition:transform .23s ease-out,height .23s ease-out,display .23s allow-discrete}
+    #detail[hidden],#trip[hidden],#layers[hidden]{opacity:1;transform:translateY(100%)}
+    @starting-style{#detail,#trip,#layers{transform:translateY(100%)}}
     #controls,#legend-toggle,.foot{transition:bottom .23s ease-out}
   }
 }
@@ -255,23 +290,39 @@ i.poi{border-radius:50%;background:#B45309}
 @media (max-width:360px){.basemaps .choices{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 #lookup input{min-width:0}
-#tripToggle,#go,[data-act=trip]{background:#00695f;color:white;border-radius:8px;padding:6px 10px;white-space:nowrap}
-#suggestions button{height:auto;white-space:normal;padding:8px;overflow-wrap:anywhere}
-#suggestions small{display:block;font-weight:400;margin-top:3px}
-#itinerary{background:white;padding:5px 10px;border-bottom:1px solid var(--line);font-size:13px}
-#itinerary:not([hidden]),#itinerary div{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap}
-#itinerary button{min-width:44px;min-height:44px;padding:4px 8px;font-size:13px}
-#itinerary [data-stop]{display:block;width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;border:1px solid #bed2d5}
-#tripClose{color:#17445b;border:1px solid #b6ccd1}
-#itinerary [aria-pressed=true]{background:#dcf5f2}
-#go:disabled{opacity:.5}
-.tripMarker{background:#06396c;color:white;border:2px solid white;border-radius:50%;width:28px;height:28px;text-align:center;line-height:24px;font-weight:bold;pointer-events:none}
-@media(max-width:720px){
- #itinerary div:first-child{display:grid;grid-template-columns:minmax(0,1fr) auto;width:100%}
- #itinerary [data-stop]{width:100%}
- #itinerary output:not(:empty){width:100%;text-align:center}
- #lookup kbd{display:none}
-}
+/* Search options, shared by the header and the directions panel */
+.options [role=option]{width:100%;min-height:52px;justify-content:flex-start;gap:10px;text-align:left;color:var(--ink);white-space:normal;padding:6px 8px;overflow-wrap:anywhere}
+.options small{font-size:12.5px;margin-top:1px}
+.options .sym.wemap{color:#1D4ED8;background:#eaf0ff}
+.options .heading{padding:10px 8px 4px;font-size:12px;font-weight:600;color:var(--muted)}
+.options [role=group]+[role=group]{border-top:1px solid var(--soft);margin-top:4px}
+.options p{margin:12px 8px;font-size:13px}
+
+/* Directions: a floating card beside the map, a bottom sheet on phones */
+#trip [data-icon]{display:flex}
+#trip .bar h2{flex:1;outline:none}
+.stops{display:grid;gap:8px}
+.stop{display:grid;grid-template-columns:28px minmax(0,1fr) 44px;align-items:center;gap:8px}
+.mark,.tripMarker{background:#06396c;color:white;border-radius:50%;width:28px;height:28px;text-align:center;font-size:13px;line-height:28px;font-weight:700}
+.tripMarker{border:2px solid white;line-height:24px;pointer-events:none}
+.placeMarker{width:22px;height:22px;border-radius:50%;background:#B42318;border:3px solid white;box-shadow:0 1px 5px #14283f66;pointer-events:none}
+.stops .field{padding-right:2px}
+.stops .field button{width:40px;flex:none}
+[data-pin]{padding:0;border:1px solid var(--line)}
+[data-pin][aria-pressed=true]{background:var(--action);color:white}
+[data-pin][aria-pressed=true]:hover{background:var(--teal)}
+#swap{justify-self:start;gap:6px;margin-left:24px}
+#tripStatus{margin:8px 0}
+#tripRetry{width:100%}
+#tripResult .highlight{display:grid;gap:2px}
+#tripResult .highlight span{font-weight:600}
+#tripResult ol{margin:0;padding-left:22px}
+#tripResult li{padding:9px 0;border-bottom:1px solid var(--soft)}
+.tripButtons{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.tripButtons button{flex:1 1 auto;padding:0 12px}
+#detail .tripButtons .outline{width:auto}
+.tripButtons [data-id="1"]{background:var(--action);color:white}
+.tripButtons [data-id="1"]:hover:not(:disabled){background:#065a64}
 
 #viewport.waiting :is(#controls,#legend-toggle,#legend,.foot),#preview[hidden]{display:none!important}
 #mapGate{position:absolute;inset:0;z-index:2;background:#f3f8f8;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;text-align:center;padding:16px;overflow:auto;color:#164654}
@@ -302,6 +353,4 @@ i.poi{border-radius:50%;background:#B45309}
 }
 #mapGate.loading span{position:relative;z-index:1;border-radius:14px;padding:16px 22px;background:white;box-shadow:0 3px 18px #16465414}
 .skeleton::after,#tripStatus[aria-busy=true]::after{display:inline-block;vertical-align:middle;border-radius:6px;margin-left:8px;height:10px;width:72px;max-width:35%}
-#suggestions .skeleton::after{display:block;margin:5px 0 0;width:75%;max-width:none}
-#tripStatus{min-width:210px;text-align:center}
-@media(max-width:720px){#itinerary #tripStatus{width:100%;min-height:19px}}
+.options .skeleton::after{display:block;margin:5px 0 0;width:75%;max-width:none}

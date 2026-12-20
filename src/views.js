@@ -1,4 +1,4 @@
-import {names, ids, groups, fmt, ramp, thresholds, points, countLabel, verification, byName} from './domain.js';
+import {names, ids, groups, themes, fmt, ramp, thresholds, points, countLabel, verification, byName} from './domain.js';
 import {icon} from './icons.js';
 
 const esc = s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -39,10 +39,19 @@ const meta = (s,id)=>{
   return {province:'Hải Phòng · 01/07/2025', wards:n+' đơn vị · 2025',roads:n+' đoạn · Thí điểm',poi:n+' điểm · Thí điểm',
     population:n+' đơn vị · Mốc 2025',companies:n+' điểm · Mẫu'}[id];
 };
+// Headings by theme, names in Vietnamese order. City-wide counts are hidden while one ward is selected.
+const sortVi=new Intl.Collator('vi').compare;
+function kindOptions(s){
+  const counts=s.spec.poi.categories;
+  return Object.entries(themes).map(([title,keys])=>{
+    const shown=keys.filter(k=>!counts||counts[k]).sort((a,b)=>sortVi(groups[a],groups[b]));
+    return shown.length?`<optgroup label="${title}">${shown.map(k=>`<option value="${k}" ${s.filters.poi===k?'selected':''}>${groups[k]}${counts&&!s.ward?' ('+fmt(counts[k])+')':''}</option>`).join('')}</optgroup>`:'';
+  }).join('');
+}
 function roadButton(s) {
   if (s.spec?.roads.file==='wards'){
     const city=s.data.roadsMain?'<small>'+fmt(s.data.roadsMain.features.length)+' đoạn đường chính toàn thành phố.</small>':
-      s.overviewError?'<small>Không tải được đường chính toàn thành phố.</small>':'';
+      s.overviewError?'<button data-act="retry-overview">Thử tải lại đường chính toàn thành phố</button>':'';
     if(!s.ward)return city+'<small>Chọn xã, phường hoặc đặc khu để xem đường nhánh, ngõ và ngách.</small>';
     if(s.pending.roads)return '<small class="skeleton" role="status" aria-busy="true">Đang tải đường trong khu vực…</small>';
     if(s.errors.roads)return '<button data-act="retry" data-id="roads">Thử tải lại đường</button>';
@@ -58,10 +67,10 @@ function filter(s,id) {
     <small>Dưới ${fmt(thresholds[s.metric][0])}<span>Từ ${fmt(thresholds[s.metric][3])}</span></small></div>`;
   if (!['poi','companies'].includes(id)) return '';
   const field = id==='poi' ?
-    `<select aria-label="Nhóm tiện ích" id="poi-filter"><option value="">Tất cả nhóm tiện ích</option>${Object.entries(groups).filter(([k])=>!s.spec.poi.categories||s.spec.poi.categories[k]).map(([key,name])=>`<option value="${key}" ${s.filters.poi===key?'selected':''}>${name}</option>`).join('')}</select>` :
+    `<select aria-label="Nhóm tiện ích" id="poi-filter"><option value="">Tất cả nhóm tiện ích</option>${kindOptions(s)}</select>` :
     `<input aria-label="Tên doanh nghiệp" type="search" id="companies-filter" placeholder="Lọc theo tên doanh nghiệp" value="${esc(s.filters.companies)}">`;
   const label = countLabel(points(s.data,id,s.filters,s.ward?.id));
-  return `${field}<small>${esc(s.ward?.properties.name || (s.spec[id].coverage==='osm_extract'?'Bản trích':'Toàn mẫu'))} · ${label}</small>
+  return `${field}<small>${esc(s.ward?.properties.name || (s.spec[id].coverage==='osm_extract'?'Bản trích':'Toàn thành phố'))} · ${label}</small>
     <div class="inline"><button data-act="list" data-id="${id}">Xem danh sách ${icon('right')}</button>${s.filters[id]?`<button data-act="reset" data-id="${id}">Xóa bộ lọc</button>`:''}</div>`;
 }
 function layerPanel(s) {
@@ -76,14 +85,17 @@ function layerPanel(s) {
       ${failed?`<div class="error">${failed==='map'?'Không vẽ được lớp':'Không tải được lớp'} ${names[id]} <button class="retry" data-act="retry" data-id="${id}">Thử lại</button></div>`:''}
       ${enabled && !failed && (s.data[id] || s.spec?.[id]?.file==='wards')?filter(s,id):''}</div>${id==='wards'?'<p class="boundary-note">Tắt một lớp ranh để xem riêng. Bật cả hai: viền thành phố và ranh chung cấp xã. Nền WeMap có thể có ranh riêng.</p>':''}`;
   }).join('')+`<section class="jumps"><h3>Đến đặc khu</h3>${['11914','11948'].map((code,i)=>`<button data-act="ward" data-id="${code}" class="outline">${icon('poi')}${i?'Bạch Long Vĩ':'Cát Hải'}</button>`).join('')}</section>
+    <button data-act="guide" class="outline guideOpen">Xem hướng dẫn nhanh</button>
     <details class="sideLegend" ${s.showKey?'open':''}><summary>Chú giải</summary>${legend(s)}</details>`;
 }
 function legend(s) {
   const line=(key,label)=>`<div class="key"><i class="${key}"></i>${label}</div>`;
   const isPop=s.metric==='population', breaks=thresholds[s.metric].map(fmt);
-  return ids.filter(id=>s.visible[id] && s.data[id] && !s.errors[id]).map(id=>{
+  const drawn=id=>s.data[id]&&!s.errors[id]||id==='roads'&&s.data.roadsMain;
+  return ids.filter(id=>s.visible[id] && drawn(id)).map(id=>{
     if(id==='population')return `<h3>${isPop?'Người':'Người/km²'} · 2025</h3>`+ramp.map((color,i)=>
       `<div class="key"><i style="background:${color}"></i>${i===0?'Dưới '+breaks[0]:i===4?'Từ '+breaks[3]:breaks[i-1]+' đến < '+breaks[i]}</div>`).join('')+line('unknown','Chưa có dữ liệu');
+    if(id==='roads'&&!s.data.roads)return line('roads','Đường chính')+'<small>Chọn một xã, phường để xem đường nhánh và ngõ.</small>';
     if(id==='roads')return line('roads','Đường chính')+line('minor','Đường nhánh')+line('alley','Ngõ, ngách, lối đi (hiện khi phóng to)')+(s.status==='ready'?'<small>Đường nền WeMap vẫn có thể hiện khi tắt lớp.</small>':'');
     return line(id,names[id]);
   }).join('') || '<small>Chưa có lớp hiển thị.</small>';
@@ -96,8 +108,9 @@ const siteLabels={bank_branch:'Điểm ngân hàng',bank_outlet:'Điểm ngân h
  food_service_outlet:'Điểm ăn uống',branded_hotel:'Khách sạn',private_hospital_site:'Cơ sở y tế',fuel_outlet:'Cửa hàng nhiên liệu',
  vehicle_showroom:'Điểm bán xe',postal_outlet:'Bưu cục',commercial_site:'Cơ sở thương mại',industrial_site:'Cơ sở sản xuất',
  business_office:'Văn phòng',named_business_building:'Cơ sở kinh doanh',physical_retail_outlet:'Điểm bán lẻ',logistics_site:'Cơ sở logistics'};
+const openSource=p=>p.provider==='AllThePlaces'?'AllThePlaces':'Overture';
 const evidence=p=>p.expansion_site?
-  (siteLabels[p.site_kind||p.site_type]||'Cơ sở kinh doanh')+(p.review_only?' · Overture · Cần rà soát':' · Ghi nhận trên OSM'):({
+  (siteLabels[p.site_kind||p.site_type]||groups[p.category]||'Cơ sở kinh doanh')+(p.review_only?' · Overture · Cần rà soát':' · Ghi nhận trên OSM'):({
   industrial_campus:'Khu nhà xưởng · Overture · Chưa xác minh hoạt động',
   private_clinic:'Phòng khám · OSM · Đã đối chiếu địa chỉ',
   shopping_center_campus:'Trung tâm thương mại · OSM · Điểm đại diện',
@@ -107,12 +120,12 @@ const evidence=p=>p.expansion_site?
   bank_branch:'Phòng giao dịch · Điểm tòa nhà',
   fuel_outlet:'Cửa hàng xăng dầu · Đã đối chiếu',
   retail_outlet:'Cửa hàng · Đối chiếu nhà vận hành'
-})[p.site_type] || (p.review_only?'Overture · Cần rà soát':({
+})[p.site_type] || (p.review_only?openSource(p)+' · Cần rà soát':({
   mapped:'Cơ sở trên OSM',corroborated:'OSM · Đã đối chiếu hồ sơ',historical:'Hồ sơ hoạt động trước đây'
 })[p.evidence_level] || (p.verification?(p.address_source_url?'Cơ sở · Có nguồn địa chỉ':'Cơ sở mẫu'):'OSM'));
 function pointRow(f,s) {
   const id=pointType(f), p=f.properties;
-  return `<button class="result" data-act="point" data-kind="${id}" data-id="${esc(f.id)}"><span class="sym ${id}">${icon(id)}</span><span>${pointName(f)}<small>${esc(id==='companies'||p.review_only?evidence(p):groups[p.category]||names[id])} · ${esc(s.wards.get(p.ward_code)?.properties.name || p.ward_code)}</small></span>${icon('right')}</button>`;
+  return `<button class="result" data-act="point" data-kind="${id}" data-id="${esc(f.id)}"><span class="sym ${id}">${icon(id)}</span><span>${pointName(f)}<small>${esc(id==='companies'?evidence(p):(groups[p.category]||names[id])+(p.review_only?' · '+openSource(p)+' · Cần rà soát':''))} · ${esc(s.wards.get(p.ward_code)?.properties.name || p.ward_code)}</small></span>${icon('right')}</button>`;
 }
 function pager(act,first,total) {
   if(total<=25)return '';
@@ -158,21 +171,30 @@ function pointList(s){
     [...items].sort(byName).slice(first,first+25).map(f=>pointRow(f,s)).join('')+
     (s.filters[s.list]?`<button data-act="reset" data-id="${s.list}">Xóa bộ lọc</button>`:'');
 }
+const tripButtons=`<div class="tripButtons"><button data-act="trip" data-id="1">${icon('route')}Chỉ đường đến đây</button><button data-act="trip" data-id="0" class="outline">Đi từ đây</button></div>`;
 function detail(s) {
   const end='<button class="outline" data-act="sources">'+icon('database')+'Nguồn dữ liệu</button>';
   if (s.panel==='list') {
     if(s.list==='roads'&&!s.coincident)return roadList(s);
     return pointList(s);
   }
+  if (s.place) {
+    const ward=s.wards.get(s.place.ward);
+    return titleBar('Địa điểm')+`<h2>${esc(s.place.name)}</h2>${tripButtons}<p class="tag">Kết quả tìm kiếm từ WeMap</p>
+      <p class="warn">Điểm này không lấy từ dữ liệu Atlas. Vị trí do WeMap cung cấp, nhóm chưa đối chiếu.</p>
+      <dl>${row('Địa chỉ',esc(s.place.address))}${row('Khu vực',esc(ward?.properties.name||'Chưa xác định'))}
+      ${row('Kinh độ, vĩ độ',s.place.xy.map(n=>n.toFixed(6)).join(', '))}</dl>
+      ${ward?`<button data-act="ward" data-id="${ward.id}">Xem khu vực ${icon('arrow')}</button>`:''}`+end;
+  }
   if (s.point) {
     const p=s.point.properties, id=pointType(s.point);
-    return titleBar(names[id])+(s.returnList?`<button data-act="list" data-id="${id}">${icon('prev')} Về danh sách</button>`:'')+`<h2>${pointName(s.point)}</h2><button data-act="trip">Chỉ đường</button><p class="tag">${esc(evidence(p))}</p>
+    return titleBar(names[id])+(s.returnList?`<button data-act="list" data-id="${id}">${icon('prev')} Về danh sách</button>`:'')+`<h2>${pointName(s.point)}</h2>${tripButtons}<p class="tag">${esc(evidence(p))}</p>
       <p class="warn">${esc(verification(p))}</p>
       <dl>${row('Nhóm',esc(groups[p.category]||names[id]))}${row('Địa chỉ',esc(p.address || 'Chưa có dữ liệu'))}
       ${row('Khu vực',esc(s.wards.get(p.ward_code)?.properties.name || p.ward_code))}
       ${row('Kinh độ, vĩ độ',s.point.geometry.coordinates.map(n=>n.toFixed(6)).join(', '))}
-      ${row('Nguồn tọa độ',p.review_only?link(p.coordinate_source_url||p.source_url,'Overture Places'):p.coordinate_source_url?link(p.coordinate_source_url):link(p.osm_url,'OpenStreetMap'))}
-      ${p.review_only?row('Ghi công',esc(p.provider)+' · CDLA-Permissive-2.0')+row('Bản dữ liệu',esc(p.dataset_release))+row('ID Overture',esc(p.existing_poi_id||p.overture_id||s.point.id)):p.osm_url?row('Ghi công','© OpenStreetMap contributors · ODbL 1.0'):''}
+      ${row('Nguồn tọa độ',p.review_only?link(p.coordinate_source_url||p.source_url,openSource(p)==='Overture'?'Overture Places':'Danh sách của đơn vị vận hành'):p.coordinate_source_url?link(p.coordinate_source_url):link(p.osm_url,'OpenStreetMap'))}
+      ${p.review_only?row('Ghi công',esc(p.provider)+' · '+esc(p.source_license))+row('Bản dữ liệu',esc(p.dataset_release))+row(openSource(p)==='Overture'?'ID Overture':'Mã nguồn',esc(p.existing_poi_id||p.overture_id||s.point.id)):p.osm_url?row('Ghi công','© OpenStreetMap contributors · ODbL 1.0'):''}
       ${p.operation_evidence_url?row('Hồ sơ hoạt động',link(p.operation_evidence_url,String(p.operation_evidence_year||'Chưa rõ năm'))):''}
       ${p.second_reference_url?row('Đối chiếu',link(p.second_reference_url,'HEZA 2026')):''}
       ${p.operator_reference_url?row('Hệ thống',link(p.operator_reference_url)) :''}
@@ -213,6 +235,7 @@ const sourceNames={ADMIN_GEOVN:'GeoVN (ranh giới cộng đồng)',LEGAL_202:'N
   OVERTURE:'Overture Maps (CDLA-Permissive-2.0)',HP_HONG_PHAT:'Cổng thông tin Hải Phòng (đối chiếu địa chỉ)',SITES:'Hồ sơ công bố khu đất, cảng',
   HP_ENV:'Thông báo quan trắc môi trường Hải Phòng',GEM:'Global Energy Monitor (CC BY-NC-SA)',HP_INDUSTRY:'Danh sách doanh nghiệp do cơ quan Hải Phòng công bố',
   SITE_REVIEW:'Rà soát điểm cơ sở OSM',SITES_1043:'Hồ sơ điểm cơ sở bổ sung',GAP_OSM:'OpenStreetMap bổ sung vùng thiếu',HUAZHONG:'Overture Maps (điểm bổ sung)',
+  REVIEW19:'Rà soát tiện ích ngày 19/12 · Overture',CLEAN20:'Sửa loại, địa chỉ và bỏ điểm sai vị trí sau kiểm thử',FULL19:'Địa điểm mở toàn thành phố · Overture và OSM',FILL19:'Bổ sung loại thiết yếu còn thiếu · Overture và AllThePlaces',
   TARGET19:'Rà địa bàn ít mẫu · OSM và Overture',DEEP19_CDLA:'Tiện ích và cơ sở theo địa bàn · Overture',GAP19_CDLA:'Cơ sở bổ sung ngày 19/12 · Overture và nguồn đối chiếu',WARD18_BUSINESSES:'Đối chiếu cơ sở theo xã · OSM và Overture',WARD18_POI:'Đối chiếu tiện ích theo xã · OSM và Overture',OSM_OVERPASS_1218:'OpenStreetMap · Overpass 18/12 (bổ sung theo xã)'};
 const sourceLabel=id=>`<abbr title="${esc(id)}">${esc(sourceNames[id]||id)}</abbr>`;
 function sources(s) {
@@ -221,13 +244,14 @@ function sources(s) {
     'Có '+fmt(linked)+' điểm đã tính ở lớp tiện ích. ' : '';
   const expanded=s.spec?.companies?.source_ids?.some(id=>['EXPAND17_BUSINESSES','WARD18_BUSINESSES'].includes(id));
   const combined=expanded&&Number.isSafeInteger(linked)?s.spec.companies.count+s.spec.poi.count-linked:null;
-  return titleBar('Nguồn dữ liệu')+`<p>Hải Phòng · Địa giới từ 01/07/2025. ${s.local?'Chỉ dùng nội bộ. Dữ liệu được kiểm tra ngày '+(s.spec?.companies?.source_ids?.includes('GAP19_CDLA')?'19':'18')+'/12/2026.':'Tệp mẫu thu ngày 18/12/2026.'}</p>`+
+  return titleBar('Nguồn dữ liệu')+`<p>Hải Phòng · Địa giới từ 01/07/2025. ${s.local?'Chỉ dùng nội bộ. Dữ liệu được kiểm tra ngày '+(s.spec?.companies?.source_ids?.includes('CLEAN20')?'20':s.spec?.companies?.source_ids?.includes('GAP19_CDLA')?'19':'18')+'/12/2026.':'Tệp mẫu thu ngày 18/12/2026.'}</p>`+
     ids.map(id=>`<div class="source"><strong>${names[id]} · ${meta(s,id)}</strong><small>${(s.spec?.[id]?.source_ids||[]).map(sourceLabel).join(' · ')}</small></div>`).join('')+
     (s.coverage?`<p>Có đường tại ${s.coverage.roads} đơn vị, có tiện ích thuộc ${Object.keys(s.spec.poi.categories||{}).length} nhóm đã trích tại ${s.coverage.poi} và có điểm doanh nghiệp mẫu tại ${s.coverage.businesses}. 0 điểm trong bản trích OSM khác với chưa khảo sát doanh nghiệp.</p>`:'')+
     `<p>${link('https://github.com/truongdinh018/GeoVN','GeoVN')} · Ranh giới tham khảo. Hai cấp chưa khớp hoàn toàn, quyền tái phát hành đang được rà soát.</p>
     <p>${link('https://github.com/HuyChuong/vietnam-administrative-units/blob/main/data/xa.csv','ChuongKT / Địa Chỉ Việt')} · CC BY 4.0. Lọc mã 31, nối theo mã xã, tính mật độ từ diện tích hành chính. Năm nhóm theo ngũ phân vị cố định của 114 đơn vị năm 2025.</p>
     <p>${link('https://www.openstreetmap.org/copyright','© OpenStreetMap contributors')} · ${link('https://opendatacommons.org/licenses/odbl/1-0/','ODbL 1.0')}. ${s.spec?.roads.file==='wards'?'Geofabrik Việt Nam ngày '+date(s,'roads')+'. Tổng đếm theo way OSM duy nhất. Đường được tải theo đơn vị đã chọn, một way có thể đi qua nhiều đơn vị. OSM có thể bỏ sót đường và tiện ích.':'Bốn cửa sổ truy vấn, không xác nhận phạm vi khảo sát.'}</p>
     ${s.spec?.poi.review?'<p>Overture Maps Foundation · Meta và Microsoft · 2026-12-16.0 · <a href="./CDLA-Permissive-2.0.txt" target="_blank">CDLA-Permissive-2.0</a>. Mẫu cần rà soát, không dùng xếp hạng. Điểm cơ sở không xác nhận pháp nhân.</p>':''}
+    ${s.manifest?.sources?.FILL19||s.spec?.poi.source_ids?.includes('FILL19')?`<p>${link('https://www.alltheplaces.xyz/','AllThePlaces')} · CC0 1.0. Danh sách điểm do VNPost, Techcombank, WinMart, Circle K, Trung Nguyên và Pizza Hut công bố.</p>`:''}
     <p>${fmt(s.spec?.companies.count)} điểm cơ sở trong mẫu. ${linkedNote}${expanded?'Tổng hai lớp sau khi trừ liên kết đã biết là '+fmt(combined)+' địa điểm. Nhiều điểm bán có thể thuộc cùng một hệ thống. Mẫu gồm cả điểm có tên thương hiệu trên bản đồ.':s.spec?.companies.review?'Ba cửa hàng Điện máy XANH cùng một hệ thống.':''} Điểm cơ sở chưa xác minh thực địa hoặc trạng thái hoạt động. Không dùng để xếp hạng.${s.local?' Nguồn bổ sung gồm tài liệu địa phương, đơn vị vận hành và '+link('https://www.gem.wiki/','Global Energy Monitor')+' (CC BY-NC-SA).':''}</p>
     <p><a target="_blank" href="./data-quality-report.md">Báo cáo kiểm định ↗</a> · <a target="_blank" href="./source-registry.md">Sổ nguồn và giấy phép ↗</a></p>`;
 }

@@ -100,7 +100,24 @@ export const groups = {track:'Đường chạy',pier:'Cầu tàu',bank:'Ngân h�
   industrial_works:"Nhà máy, xưởng sản xuất",
   industrial_site:"Cơ sở công nghiệp",
   industrial_zone:"Khu, cụm công nghiệp",
-  port_shipyard:"Cảng, nhà máy đóng tàu"};
+  port_shipyard:"Cảng, nhà máy đóng tàu",
+  // Bổ sung khi lấy toàn bộ địa điểm mở 19/12 (hp-full-20261219).
+  karaoke:"Karaoke",airport:"Sân bay"};
+// Filter headings. Every group belongs to exactly one theme (tests/minor.test.mjs).
+export const themes = {
+  'Ăn uống':['restaurant','cafe','coffee','fast_food','food_court','bakery','ice_cream','confectionery','bar','pub','beverages'],
+  'Chợ, siêu thị, thực phẩm':['marketplace','supermarket','convenience','department_store','mall','grocery','variety_store','general','kiosk','food_and_beverage_store','seafood','greengrocer','butcher','dairy','wholesale'],
+  'Y tế':['hospital','clinic','dentist','pharmacy','healthcare','optician'],
+  'Giáo dục':['kindergarten','school','college','university','language_school','library'],
+  'Hành chính, tài chính, bưu điện':['townhall','government_office','community_centre','post_office','bank','atm','pawnbroker','lottery'],
+  'Giao thông':['bus_stop','bus_station','transit_stop','transit_platform','rail_station','ferry_terminal','pier','airport','parking','motorcycle_parking','bicycle_parking','fuel','charging_station'],
+  'Xe và sửa chữa':['car','car_repair','car_parts','car_wash','tyres','motorcycle','motorcycle_repair','bicycle'],
+  'Lưu trú, du lịch':['hotel','motel','hostel','guest_house','resort','travel_agency','information','attraction','viewpoint','picnic_site'],
+  'Văn hóa, tín ngưỡng':['buddhist_place_of_worship','place_of_worship','historic_site','museum','monument','memorial','arts_centre','theatre','gallery','events_venue','exhibition_centre','conference_centre'],
+  'Thể thao, giải trí':['sports_centre','stadium','fitness_centre','pitch','sports_hall','golf_course','fitness_station','track','swimming_pool','playground','park','garden','theme_park','water_park','zoo','cinema','karaoke'],
+  'Mua sắm':['clothes','shoes','jewelry','cosmetics','gift','toys','baby_goods','books','sports','florist','furniture','houseware','hardware','appliance','electronics','mobile_phone','computer','fabric','arts_crafts_and_hobby_store','gas','agrarian','shopping','other_shop'],
+  'Dịch vụ đời sống':['hairdresser','beauty','laundry','tailor','photo','copyshop','pet','funeral','toilets','drinking_water','fountain'],
+  'Doanh nghiệp, sản xuất':['manufacturer','business_office','business_workspace','insurance_office','estate_agent','logistics','professional_service','it_office','telecom_office','finance_office','construction_company','craft_workshop','industrial_works','industrial_site','industrial_zone','port_shipyard']};
 export const ramp = ['#DEEBF7','#C6DBEF','#9ECAE1','#4292C6','#084594'];
 export const thresholds = {population:[27227,32925,37792,47168],density_km2:[1077.44,1265.89,1425.84,1884.04]};
 export const fmt = n => Number.isFinite(n) ? n.toLocaleString('vi-VN',{maximumFractionDigits:2}) : 'Chưa có dữ liệu';
@@ -134,7 +151,7 @@ export function countLabel(result) {
   if(result.coverage==='osm_overture'){
     if(!result.total)return '0 điểm trong bản trích OSM · Chưa có mẫu Overture';
     const n=result.matches.filter(f=>f.properties.review_only).length;
-    return result.matches.length?fmt(result.matches.length)+' / '+fmt(result.total)+' điểm · '+fmt(result.matches.length-n)+' OSM · '+n+' cần rà soát':'0 điểm khớp bộ lọc';
+    return result.matches.length?fmt(result.matches.length)+' / '+fmt(result.total)+' điểm · '+fmt(result.matches.length-n)+' OSM · '+fmt(n)+' cần rà soát':'0 điểm khớp bộ lọc';
   }
   if (result.coverage==='osm_extract') {
     if(!result.total)return '0 điểm trong bản trích OSM';
@@ -147,7 +164,7 @@ export function countLabel(result) {
 }
 export function verification(p) {
   if(p.unnamed)return 'OSM chỉ ghi loại tiện ích, chưa có tên. Vị trí gần đúng, chưa xác minh thực địa.';
-  if(p.review_only&&!p.verification)return 'Mẫu Overture cần rà soát. Chưa xác minh thực địa hoặc tình trạng hoạt động.';
+  if(p.review_only&&!p.verification)return (p.provider==='AllThePlaces'?'Điểm do đơn vị vận hành công bố, lấy qua AllThePlaces.':'Mẫu Overture cần rà soát.')+' Chưa xác minh thực địa hoặc tình trạng hoạt động.';
   if(p.position_note)return p.position_note;
   if (p.verification==='address_corroborated') return 'Địa chỉ đã đối chiếu · tọa độ đại diện';
   if (p.verification==='verified') return 'Tọa độ đã xác minh';
@@ -195,8 +212,28 @@ export async function request(path,signal) {
   if (!r.ok) throw Error('HTTP '+r.status);
   return r;
 }
+// Large layers stop only when the connection stalls, so a slow but working network can finish.
+export async function download(path,signal,idle=20000) {
+  const stall=new AbortController();let timer;
+  const alive=()=>{clearTimeout(timer);timer=setTimeout(()=>stall.abort(new DOMException('stalled','TimeoutError')),idle);};
+  alive();
+  try {
+    const r=await fetch(path,{signal:signal?AbortSignal.any([signal,stall.signal]):stall.signal,redirect:'error'});
+    if(!r.ok)throw Error('HTTP '+r.status);
+    if(!r.body?.getReader)return new Uint8Array(await r.arrayBuffer());
+    const parts=[],reader=r.body.getReader();let size=0;
+    for(;;){
+      const {done,value}=await reader.read();
+      if(done)break;
+      alive();parts.push(value);size+=value.byteLength;
+    }
+    const bytes=new Uint8Array(size);let at=0;
+    for(const p of parts){bytes.set(p,at);at+=p.byteLength;}
+    return bytes;
+  } finally {clearTimeout(timer);}
+}
 async function readCollection(spec,signal) {
-  const bytes = await (await request('./data/'+spec.file,signal)).arrayBuffer();
+  const bytes = await download('./data/'+spec.file,signal);
   const hash = new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
   if (Array.from(hash,b=>b.toString(16).padStart(2,'0')).join('')!==spec.sha256) throw Error('checksum');
   if(spec.bytes!==undefined && spec.bytes!==bytes.byteLength)throw Error('bytes');
@@ -232,7 +269,7 @@ export async function loadLayer(id,spec,code,signal) {
       const sidecar=isPOI?'overture.geojson':'sites-cdla.geojson';
       if(spec.review?.file!==sidecar||!digest(spec.review.sha256)||fc.features.length!==(isPOI?spec.osm_count:spec.core_count))throw Error('review');
       const extra=await readCollection(spec.review,signal);
-      if(extra.features.length!==spec.review.count||extra.features.some(f=>!f.properties?.review_only||f.properties.source_license!=='CDLA-Permissive-2.0'))throw Error('review');
+      if(extra.features.length!==spec.review.count||extra.features.some(f=>!f.properties?.review_only||!['CDLA-Permissive-2.0','CC0-1.0'].includes(f.properties.source_license)))throw Error('review');
       fc.features.push(...extra.features);
     }
   }

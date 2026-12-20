@@ -405,3 +405,53 @@ CEVIN-LAPTOP, D:/Code/Market Research. Bản cha hp-gap-20261219 SHA 079e60e2053
 - PBF 16/12/2026 khớp SHA. data/staging/poi_review19/extract.py, audit.py, review.json đối chiếu 17 trường hợp. Thêm node/6474418794 là lối vào Động Trung Trang, khác bảng địa chất. 14 đã có và hai phà ngoài ranh. Giữ tên trường An Lão chờ chứng cứ cơ sở. 6.219 POI, 1.041 doanh nghiệp, 518 liên kết, 6.742 điểm. node scripts/data/poi-review19.mjs tạo bản nội bộ. Check dữ liệu, build và HTTP đạt.
 - Chrome desktop có cửa sổ ở 1920 × 945 và 1366 × 768. 647 và 550 khung, không ló GeoJSON. Skeleton dùng chung, giảm chuyển động tĩnh. Lỗi SDK, cấu hình và ô nền được mô phỏng. Thử lại và chọn dự phòng thủ công đạt. Tab, Escape, sáu lớp, Hồng Phát, ga, tìm A/B, đảo chiều, ghim, đóng, kéo và zoom đạt. Tìm 18 Hoàng Diệu và gọi tuyến thật đã thành công sau timeout. 390 px cần chờ bảng chi tiết trượt xong trước khi chạm. Ảnh .qa/Atlas-Desktop.html.
 - node --test tests/*.test.mjs 74/74, node tests/explorer.mjs, node tests/release-http.mjs, node tests/launch-live.mjs đạt. launch-live cần Chrome và http://127.0.0.1:4173 có khóa. Không có kiểm thử điện thoại vật lý.
+
+## 19/12/2026 · Tách chỉ đường, gộp tìm kiếm Atlas và WeMap (khanh_branch)
+
+- Chỉ đường có nút và bảng riêng (src/trip.js), không dùng ô tìm kiếm đầu trang. Điểm đi và điểm đến có ô nhập, xóa, ghim riêng. Đủ hai điểm thì tự tìm tuyến, có thời gian, quãng đường, các bước đi, đảo chiều và thử lại. Mở địa điểm khác rồi đóng sẽ quay lại tuyến. Đóng bảng thì ẩn tuyến, giữ hai điểm.
+- Tìm kiếm dùng chung src/searchbox.js. Atlas khớp nhiều từ không cần liền nhau, theo loại, địa chỉ, xã và một số viết tắt (bv, đh, ks). Bỏ tìm theo tọa độ. Gộp điểm trùng tên trong 80 m, giữ chi nhánh ở xa.
+- WeMap: geocode-1/autocomplete (v1, tài liệu WeMap xếp loại legacy) là nguồn chính, giới hạn khung Hải Phòng, chờ 300 ms từ 3 ký tự. v2/geocode-2/search dự phòng khi v1 lỗi hoặc rỗng. Đo ngày 19/12: v2 thường mất 3 đến 10 giây hoặc trả 503, v1 phần lớn 0,2 đến 2,6 giây. Tên xã của kết quả lấy từ ranh Atlas do nhãn WeMap còn theo địa giới cũ.
+- Chọn kết quả WeMap mở thẻ địa điểm có ghi nguồn, trước đây mở thẳng chỉ đường. Không lưu kết quả WeMap.
+- Khóa của nhóm chỉ mở profile car. motorbike, motorcycle, foot và bike đều trả 400, nên chưa có chọn xe máy.
+- Kiểm tra: npm test 72 đạt, 5 bỏ qua, 4 lỗi có từ trước do máy này thiếu data/staging và data/processed/local. node tests/explorer.mjs và node tests/release-http.mjs exit 0. WeMap thật trong trình duyệt tại 1280, 820 và 360 px: tìm, chọn, đảo chiều, ghim, lỗi 503 mô phỏng, thử lại. Chưa thử điện thoại thật.
+- Rà soát lại cùng ngày: sửa lỗi tuyến đang tìm bị dừng hẳn khi mở bảng khác rồi bấm Xóa tìm kiếm hoặc Toàn cảnh. Bản đồ giữ đúng tuyến hoặc địa điểm WeMap khi kết nối lại và khi chuyển sang bản dự phòng. Thử thêm kết quả về muộn, tên chứa mã HTML, đóng mở lại tuyến. npm test, explorer và release-http cho kết quả như trên.
+
+## 19/12/2026 · hp-full-20261219, dữ liệu mở cho đủ 114 đơn vị (khanh_branch)
+
+- Tiện ích 6.219 → 26.139, cơ sở 1.041 → 3.974, địa điểm hợp nhất 6.742 → 29.595. Một bộ tiêu chí cho mọi đơn vị. Bản cha poi_review19. Manifest data/processed/full19 SHA-256 48bf1a650fcae7f72ed927e555c73fa629749f12c454c97a8146cdbb12e175c2.
+- Quy trình: scripts/data/full19-screen.mjs sàng 61.192 điểm Overture trong ranh (độ tin cậy từ 0,60), tám subagent đọc 25.152 điểm theo vùng, node scripts/data/full19.mjs --assemble ghép. Dữ liệu thô, quyết định từng dòng, audit.json và coverage-114.csv ở data/staging/full19 (không đưa vào git).
+- OpenStreetMap tải lại toàn thành phố chỉ thêm 2 cơ sở, các bản trước đã lấy gần hết.
+- Giao diện: dòng danh sách luôn hiện nhóm, thêm nhóm Karaoke và Sân bay, tìm kiếm hiểu loại địa điểm kèm khu vực (quán ăn lê chân).
+- Kiểm tra: npm test 75 đạt, 5 bỏ qua, 4 lỗi có từ trước do máy này thiếu data/staging và data/processed/local. npm run check:data, node tests/explorer.mjs, node tests/release-http.mjs exit 0. Xem trên WeMap thật ở 1.211 px. Dữ liệu tải đầu nén khoảng 2,7 MB, trước 0,6 MB. Máy chủ cục bộ không nén.
+- Giới hạn: chưa xác minh thực địa, chưa thử trên điện thoại thật. Độ phủ theo nhóm không đều. Bạch Long Vĩ giữ 5 tiện ích, chưa có cơ sở.
+- Rollback: npm run build -- --review19.
+
+## 20/12/2026 · hp-fill-20261219, bổ sung loại thiết yếu còn thiếu (khanh_branch)
+
+- Rà 11 loại thiết yếu × 114 đơn vị bằng data/staging/full19/gaps.mjs: 384 ô trống, còn 221 sau bổ sung. Tiện ích 26.139 → 34.445, cơ sở 3.974 → 5.231, hợp nhất 29.595 → 39.158.
+- Nguồn mới AllThePlaces (CC0 1.0). checkJoined và domain.js chấp nhận CC0-1.0 trong tệp rà soát bên cạnh CDLA, riêng từ bản fill19. Giao diện ghi đúng nguồn và giấy phép của từng điểm. Số điện thoại trong nguồn không được ghi lại.
+- Quy trình: scripts/data/fill19-screen.mjs, data/staging/fill19/atp.mjs, bốn subagent đọc 10.371 dòng, node scripts/data/fill19.mjs --assemble. Manifest data/processed/fill19 SHA-256 e1511737869139266bc05d72239853edec6c6daee213f5b6b214533e91909c8a.
+- Kiểm tra: npm test 77 đạt, 5 bỏ qua, 4 lỗi có từ trước do máy này thiếu data/staging và data/processed/local. npm run check:data, node tests/explorer.mjs, node tests/release-http.mjs exit 0. Dữ liệu tải đầu nén khoảng 3,6 MB.
+- Giới hạn: chưa xác minh thực địa, chưa thử điện thoại thật. Bạch Long Vĩ có 7 tiện ích, chưa có cơ sở. Các ô còn trống cần nguồn chính thức có tọa độ hoặc khảo sát.
+- Rollback: npm run build -- --full19.
+
+## 20/12/2026 · Sửa lỗi sau kiểm thử hộp trắng và hộp đen, hp-clean-20261220 (khanh_branch)
+
+- Tải lớp lớn: domain.js download() chỉ ngắt khi mạng đứng 20 giây, không ngắt theo tổng thời gian. serve.mjs nén gzip. Lớp tiện ích ở 10 Mbps: trước bị ngắt ở giây 12, nay khoảng 2 giây.
+- Bản đồ: SDK WeMap giữ lề của fitBounds rồi cộng vào lần canh điểm sau, nên thêm retainPadding:false. Khung toàn thành phố không tính bảng đang mở.
+- Tìm kiếm: chọn kết quả không xóa bộ lọc, Về danh sách giữ trang, khu vực và vị trí cuộn. Nút X chỉ xóa chữ khi danh sách đang mở. Công tắc lớp phản hồi ngay khi đang tải.
+- Dữ liệu: scripts/data/clean20.mjs, danh sách từng sửa đổi nằm trong manifest sources.CLEAN20, checkClean20 đối chiếu từng dòng với bản trước. Manifest data/processed/clean20 SHA-256 e439019266869972cfa29220d3c152f3eacc509696ac2ec0fe4b558b7a215e5e.
+- npm run check:data nay kiểm cả full19, fill19 và clean20. Trước đây lệnh này bỏ sót hai bản full19 và fill19.
+- Kiểm tra: npm test 80 đạt, 5 bỏ qua, 4 lỗi có từ trước do máy này thiếu data/staging và data/processed/local. check:data, explorer, release-http exit 0. Chạy lại các bước gây lỗi trên WeMap thật ở 390x844, 768x1024 và cỡ máy tính: đều đúng.
+- Chưa sửa: lỗi nhẹ ở màn hình ngang, chữ lặp và tiếng Anh trong chỉ đường, hướng dẫn người mới, thứ tự nhóm tiện ích. Chưa thử điện thoại thật.
+- Rollback dữ liệu: npm run build -- --fill19.
+
+## 20/12/2026 · Sửa nhóm lỗi nhẹ sau kiểm thử (khanh_branch)
+
+- Chỉ đường: navigation.js stepText() bỏ chữ lặp "đường Đường", dịch câu đi phà, ghi "Ô tô và phà". Khoảng cách 995 m trở lên ghi 1 km, dưới 10 m ghi 10 m.
+- Màn hình ngang và máy tính bảng nhỏ: ô đang gõ luôn thấy, cụm nút phóng to không còn bị bảng che, đầu tuyến không nằm dưới cụm nút trên bản đồ rộng.
+- Bộ lọc tiện ích: domain.js themes chia nhóm thành 13 chủ đề, xếp theo tiếng Việt, kèm số điểm toàn thành phố.
+- Hướng dẫn nhanh cho người mới, hiện đến khi bấm Đã hiểu (localStorage atlas-hp-guide), mở lại trong Lớp dữ liệu.
+- Khác: chú giải có đường chính khi chưa chọn xã, nút thử tải lại đường chính, lớp Dân số nhạt dần khi phóng gần, bỏ gạch chân giả ở bảng nguồn, vùng chạm liên kết nguồn lớn hơn, đóng Chỉ đường trên điện thoại không nhảy vào ô tìm kiếm, tìm emoji không gọi WeMap.
+- Kiểm tra: tests/minor.test.mjs thêm 6 bài. npm test 86 đạt, 5 bỏ qua, 4 lỗi có từ trước do thiếu file cục bộ. check:data, explorer, release-http exit 0. Xem trên WeMap thật ở 740x360 và 390x844.
+- Chưa làm: gộp các nhóm tiện ích gần nghĩa, gợi ý khi gõ sai nhiều chỗ, số nhà không có trong WeMap, nút Quay lại của trình duyệt, điện thoại thật.

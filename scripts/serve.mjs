@@ -1,6 +1,8 @@
 import {createServer} from 'node:http';
 import {readFile,stat} from 'node:fs/promises';
 import {extname} from 'node:path';
+import {gzip} from 'node:zlib';
+import {promisify} from 'node:util';
 import {parseEnv} from 'node:util';
 
 async function browserKey(){
@@ -18,7 +20,7 @@ let allowedCache={mtime:-1,allowed:new Set()};
 async function allowList(){
   const {mtimeMs}=await stat('dist/data/manifest.json');
   if(mtimeMs===allowedCache.mtime)return allowedCache.allowed;
-  const allowed = new Set(['index.html','app.js','domain.js','views.js','icons.js','wemap.js','preview.js','navigation.js','atlas.css',
+  const allowed = new Set(['index.html','app.js','domain.js','views.js','icons.js','wemap.js','preview.js','navigation.js','searchbox.js','trip.js','atlas.css',
     'data-quality-report.md','source-registry.md','data/manifest.json',
     ...['province','wards','population','roads','poi','businesses'].map(id=>'data/'+id+'.geojson')]);
   const manifest=JSON.parse(await readFile('dist/data/manifest.json'));
@@ -38,6 +40,20 @@ async function allowList(){
   return allowed;
 }
 await allowList();
+// Map layers are tens of megabytes of text. Compress once per build and keep the result in memory.
+const deflate=promisify(gzip),packed=new Map();
+async function compressed(file){
+  const {mtimeMs,size}=await stat('dist/'+file),tag=mtimeMs+'|'+size,known=packed.get(file);
+  if(known?.tag===tag)return known.body;
+  const body=readFile('dist/'+file).then(b=>deflate(b,{level:6}));
+  packed.set(file,{tag,body});
+  body.catch(()=>packed.delete(file));
+  return body;
+}
+const acceptsGzip=header=>(header||'').split(',').some(x=>{
+  const [name,...args]=x.split(';').map(v=>v.trim().toLowerCase());
+  return name==='gzip'&&!args.some(a=>/^q=0(\.0*)?$/.test(a));
+});
 const mime = {'.txt':'text/plain','.html':'text/html','.js':'text/javascript','.css':'text/css','.md':'text/plain','.json':'application/json','.geojson':'application/geo+json'};
 createServer(async(req,res)=>{
   res.setHeader('Cache-Control','no-store');
@@ -56,8 +72,10 @@ createServer(async(req,res)=>{
   }
   try {
     if (!(await allowList()).has(file)) throw Error();
-    const body = await readFile('dist/'+file);
-    res.writeHead(200,{'Content-Type':mime[extname(file)]+'; charset=utf-8'});
+    const zip=acceptsGzip(req.headers['accept-encoding']);
+    const body = zip ? await compressed(file) : await readFile('dist/'+file);
+    res.writeHead(200,{'Content-Type':mime[extname(file)]+'; charset=utf-8','Vary':'Accept-Encoding',
+      'Content-Length':body.length,...(zip&&{'Content-Encoding':'gzip'})});
     res.end(body);
   } catch {res.writeHead(404).end('Not found');}
 }).listen(port,host,()=> console.log('Atlas · http://'+host+':'+port));

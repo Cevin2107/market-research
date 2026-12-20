@@ -1,14 +1,44 @@
 # Market Research Hải Phòng · Atlas MVP cục bộ
 
-## hp-deep-20261219 · bản nội bộ hiện hành
+## hp-clean-20261220 · bản nội bộ hiện hành
+
+Sửa lỗi dữ liệu của hp-fill-20261219 tìm được khi kiểm thử, không thêm địa điểm. Có 34.427 tiện ích và 5.229 cơ sở kinh doanh, 518 liên kết, 39.138 địa điểm sau khi trừ giao đã biết.
+
+Bỏ 20 điểm: 19 điểm có địa chỉ ghi ở nơi khác xa tọa độ và 1 điểm trùng OSM. Không đoán tọa độ thay thế. Sửa loại của 69 điểm theo đúng tên (thú y, mầm non, đình đền, quầy thuốc). Sửa 26 địa chỉ hỏng, bỏ 1 số điện thoại trong tên, ghi giấy phép cho 34 cơ sở còn trống.
+
+Trước khi công khai phải xử lý 12 cơ sở chỉ dùng nội bộ (internal_reference_only) và 9 cơ sở theo GEM Wiki, CC BY-NC-SA, không dùng thương mại. Mẫu 240 dòng trước khi sửa có khoảng 3% sai loại, nên bản này vẫn còn sai sót. Chưa xác minh thực địa.
+
+Dùng npm run build -- --fill19 để khôi phục bản trước. Dùng npm run build để chọn clean20.
+
+### Lịch sử
+
+## hp-fill-20261219 · nội bộ
+
+Bổ sung cho hp-full-20261219 sau khi rà 11 loại thiết yếu ở 114 đơn vị. Có 34.445 tiện ích và 5.231 cơ sở kinh doanh, 518 liên kết, 39.158 địa điểm sau khi trừ giao đã biết. Trung vị mỗi đơn vị là 87 tiện ích và 13 cơ sở. Số ô trống (đơn vị chưa có điểm nào của một loại) giảm từ 384 xuống 221 trên 1.254. Bưu điện có ở 114/114 đơn vị.
+
+Nguồn thêm: AllThePlaces bản 05/12/2026 (CC0 1.0), danh sách điểm do VNPost, Techcombank, WinMart, Circle K, Trung Nguyên và Pizza Hut công bố, 597 điểm. Overture Places 2026-12-16.0 (CDLA-Permissive-2.0) có độ tin cậy nguồn 0,50 đến 0,60, hoặc 0,20 đến 0,60 với trường học, y tế, hiệu thuốc, ngân hàng, chợ, ủy ban, nơi thờ tự có tên ghi rõ, 8.966 điểm. Bốn subagent (mô hình AI) đọc từng dòng, không phải người rà. Điểm CC0 nằm cùng tệp với điểm CDLA, mỗi điểm ghi giấy phép riêng.
+
+Còn thiếu: ngân hàng hoặc ATM ở 60 đơn vị, cây xăng 43, ủy ban và cơ quan 32, hiệu thuốc 30, chợ và siêu thị 23, y tế 14, mầm non 13. Các nguồn mở đã dùng không có điểm. Không suy ra nơi đó không có dịch vụ. Điểm thêm ở bản này có độ tin cậy nguồn thấp hơn bản trước, chưa xác minh thực địa.
+
+Dùng npm run build -- --full19 để khôi phục bản trước. Dùng npm run build để chọn fill19.
+
+## hp-full-20261219 · nội bộ
+
+Cả 114 xã, phường, đặc khu dùng chung một bộ tiêu chí. Có 26.139 tiện ích (3.821 OSM, 22.318 Overture) và 3.974 cơ sở kinh doanh. 518 liên kết giữa hai lớp cho 29.595 địa điểm sau khi trừ giao đã biết. Trung vị mỗi đơn vị là 68 tiện ích và 10 cơ sở. 114/114 đơn vị có tiện ích, 113/114 có cơ sở. Bạch Long Vĩ có 5 tiện ích và chưa có mẫu cơ sở đủ căn cứ, giữ null.
+
+Nguồn: Overture Places 2026-12-16.0 (CDLA-Permissive-2.0) và OpenStreetMap qua Overpass ngày 19/12/2026 (ODbL 1.0), giữ ở các tệp riêng. Đã sàng 61.192 điểm Overture trong ranh. Chỉ giữ điểm có tên, độ tin cậy nguồn từ 0,60, chưa báo đóng cửa. Loại tên cá nhân, số liên hệ, quảng cáo, hội nhóm, tên địa bàn, dự án nhà ở, cơ sở quân sự và giam giữ, tọa độ dùng chung giả, địa chỉ khác quận huyện và điểm trùng. 25.152 điểm còn lại được tám subagent (mô hình AI) đọc theo vùng, không phải người rà. 213 điểm có giấy phép khác (CC0, Apache-2.0) để ngoài.
+
+Giới hạn: đây là dữ liệu mở, không phải tổng điều tra và chưa xác minh thực địa. Độ phủ theo nhóm không đều, ví dụ chỉ 52 đơn vị có hiệu thuốc, 38 đơn vị có ngân hàng. Không suy ra nơi không có điểm là nơi không có dịch vụ. Nhóm do máy và tám subagent gán theo tên nên còn sai sót.
+
+Dùng npm run build -- --review19 để khôi phục bản trước. Dùng npm run build để chọn full19.
+
+## hp-deep-20261219 · nội bộ
 
 Rà 114 địa bàn, có 6.207 POI và 1.030 cơ sở. 515 liên kết giữa hai lớp cho 6.722 địa điểm sau khi trừ giao đã biết. Bổ sung 1.154 tiện ích ở 108 đơn vị, 133 cơ sở ở 42 đơn vị. Trong số cơ sở bổ sung, 116 điểm liên kết POI, 17 vị trí riêng. Vĩnh Thuận có 4 cơ sở. Bạch Long Vĩ chưa có mẫu cơ sở đủ căn cứ.
 
 Nguồn tọa độ Overture Maps Foundation, Meta và Microsoft, Places 2026-12-16.0, CDLA-Permissive-2.0. Dữ liệu bổ sung nằm trong hai tệp cần rà soát. Đối chiếu tên và khu vực từ trang đơn vị, danh mục dịch vụ, di tích và hồ sơ công khai khi có. 19 cơ sở có liên kết tham chiếu thêm. Các cơ sở còn lại phân loại theo tên và nhóm dịch vụ của nguồn, không xác nhận đăng ký hoặc hoạt động. Kiểm tra mã, vị trí trong ranh xã, trùng ID, tên và khoảng cách. Chưa xác minh thực địa. 81 bản ghi nằm ngoài ranh thành phố nhưng thuộc đúng một đơn vị cấp xã.
 
 Dùng npm run build -- --gap19 để khôi phục bản trước. Dùng npm run build để chọn deep19.
-
-### Lịch sử
 
 ## hp-gap-20261219 · nội bộ
 
