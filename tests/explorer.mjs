@@ -308,7 +308,8 @@ async function browser(width,height){
     await until('document.querySelector("#detail .result")');
     assert(await evaluate('Array.from(document.querySelectorAll("#detail .result")).every(row=>row.innerText.includes("Ngân hàng"))'));
     await click('#detail .result');
-    assert(await evaluate('document.querySelector("#detail").innerText.includes("OpenStreetMap")'));
+    // The first bank by name can come from either open source; the panel must name which one.
+    assert(await evaluate('/OpenStreetMap|Overture Places/.test(document.querySelector("#detail").innerText)'));
     await key('Escape');await stable();
     await openLayers();
     assert.equal(await evaluate('document.querySelector("#poi-filter").value'),'bank');
@@ -432,11 +433,11 @@ try {
     assert.equal(manifest.profile,'hp-local-2');
   }
   const sha256=hash('sha256',m);
-  assert.equal(sha256,hash('sha256',readFileSync('data/processed/'+(manifest.revision?.id==='hp-review-20261219'?'poi_review19/':manifest.revision?.id==='hp-target-20261219'?'target19/':manifest.revision?.id==='hp-deep-20261219'?'deep19/':manifest.revision?.id==='hp-gap-20261219'?'gap19/':manifest.revision?.id==='hp-ward-20261218-18'?'ward18/':manifest.revision?.id==='hp-osm-20261218-1218'?'osm1218/':manifest.revision?.id==='hp-expand-20261218-17'?'expand17/':manifest.revision?.id==='hp-sites-20261218-1136'?'sites1136/':manifest.layers.businesses.review?'sites1043/':manifest.layers.poi.review?'coverage1011/':manifest.revision?'verified/':regional?'local/':'')+'manifest.json')));
+  assert.equal(sha256,hash('sha256',readFileSync('data/processed/'+(manifest.revision?.id==='hp-clean-20261220'?'clean20/':manifest.revision?.id==='hp-fill-20261219'?'fill19/':manifest.revision?.id==='hp-full-20261219'?'full19/':manifest.revision?.id==='hp-review-20261219'?'poi_review19/':manifest.revision?.id==='hp-target-20261219'?'target19/':manifest.revision?.id==='hp-deep-20261219'?'deep19/':manifest.revision?.id==='hp-gap-20261219'?'gap19/':manifest.revision?.id==='hp-ward-20261218-18'?'ward18/':manifest.revision?.id==='hp-osm-20261218-1218'?'osm1218/':manifest.revision?.id==='hp-expand-20261218-17'?'expand17/':manifest.revision?.id==='hp-sites-20261218-1136'?'sites1136/':manifest.layers.businesses.review?'sites1043/':manifest.layers.poi.review?'coverage1011/':manifest.revision?'verified/':regional?'local/':'')+'manifest.json')));
   log.manifest={version:manifest.version,profile:manifest.profile,sha256,counts:Object.fromEntries(Object.entries(manifest.layers).map(([id,layer])=>[id,layer.count]))};
   wards=JSON.parse(readFileSync('dist/data/wards.geojson')).features;
   log.build={};
-  for(const file of ['index.html','atlas.css','app.js','domain.js','views.js','preview.js','icons.js','wemap.js','navigation.js']){
+  for(const file of ['index.html','atlas.css','app.js','domain.js','views.js','preview.js','icons.js','wemap.js','navigation.js','searchbox.js','trip.js']){
     const response=await fetch(origin+'/'+file);
     assert.equal(response.status,200,file);
     log.build[file]=hash('sha256',new Uint8Array(await response.arrayBuffer()));

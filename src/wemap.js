@@ -97,7 +97,9 @@ function styles({ metric, breaks }, font, local) {
   }
   const layers = [
     { id: 'population', source: 'population', type: 'fill', paint: {
-      'fill-color': populationColor(metric, breaks), 'fill-opacity': 0.69, 'fill-outline-color': 'rgba(0,0,0,0)'
+      'fill-color': populationColor(metric, breaks),
+      // Fade when zoomed in, so street names under the color stay readable.
+      'fill-opacity': ['interpolate', ['linear'], ['zoom'], 11, 0.69, 14, 0.3], 'fill-outline-color': 'rgba(0,0,0,0)'
     } },
     { id: 'wards', source: 'wards', type: 'fill', paint: { 'fill-color': '#087F8C', 'fill-opacity': 0.03, 'fill-outline-color': 'rgba(0,0,0,0)' } },
     // City-wide main roads (overview file), below the chosen ward's full network.
@@ -240,8 +242,8 @@ export function createMap({ container, token, mode = 'provider', basemap: wanted
     return globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 0 : 240
   }
 
-  function padding() {
-    const p = insets()
+  function padding(overview) {
+    const p = insets(overview)
     return Object.fromEntries(['top', 'right', 'bottom', 'left'].map(k =>
       [k, 24 + Math.max(0, Math.round(p?.[k] || 0))]))
   }
@@ -414,7 +416,8 @@ export function createMap({ container, token, mode = 'provider', basemap: wanted
     } else {
       stopCamera()
       map.fitBounds(feature ? bounds(feature) : OVERVIEW, {
-        padding: padding(), maxZoom: 16, linear: true, duration: feature === undefined ? 0 : duration()
+        // The SDK otherwise keeps this padding and adds it to the offset of the next centerOn().
+        padding: padding(!feature), retainPadding: false, maxZoom: 16, linear: true, duration: feature === undefined ? 0 : duration()
       })
     }
   }
@@ -567,7 +570,7 @@ export function createMap({ container, token, mode = 'provider', basemap: wanted
 
   start()
   return {
-    itinerary(stops, line) {
+    itinerary(stops, line, place) {
       if (!ready || closed) return
       markers.forEach(m => m.remove())
       markers = []
@@ -578,6 +581,11 @@ export function createMap({ container, token, mode = 'provider', basemap: wanted
         el.textContent = i ? 'B' : 'A'
         markers.push(new globalThis.wemapgl.Marker({element:el}).setLngLat(stop.xy).addTo(map))
       })
+      if (place) {
+        const el = document.createElement('div')
+        el.className = 'placeMarker'
+        markers.push(new globalThis.wemapgl.Marker({element:el}).setLngLat(place.xy).addTo(map))
+      }
       const data = {type:'FeatureCollection',features:line ? [
         {type:'Feature',properties:{},geometry:{type:'LineString',coordinates:line}}
       ] : []}

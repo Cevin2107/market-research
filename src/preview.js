@@ -75,13 +75,13 @@ export function createPreview({canvas,onSelect,dropPin,insets=()=>({})}){
   const screen=([x,y])=>[w/2+(x-cam.x)*cam.k,h/2+(y-cam.y)*cam.k];
   const geo=([x,y])=>[cam.x+(x-w/2)/cam.k,cam.y+(y-h/2)/cam.k];
   const areas=()=> (state.layers.wards||state.layers.population)?.features.map(f=>memo(f,polygon))||[];
-  const view=()=>{
-    const {left=0,right=0,top=0,bottom=0}=insets();
+  const view=overview=>{
+    const {left=0,right=0,top=0,bottom=0}=insets(overview);
     const width=Math.max(80,w-left-right),height=Math.max(80,h-top-bottom);
     return {left,top,width,height,cx:left+width/2,cy:top+height/2};
   };
   function target(f){
-    const {width,height,cx,cy}=view();
+    const {width,height,cx,cy}=view(!f);
     const bounds=f?[memo(f,polygon)]:areas().filter(p=>p.f.id!==islandId);
     // A failed ward layer must not suppress the city or any loaded point layer.
     if(!bounds.length){
@@ -94,7 +94,7 @@ export function createPreview({canvas,onSelect,dropPin,insets=()=>({})}){
     const k=Math.min(width/(r-l),height/(b-t))*(f?.id ? .78 : .93);
     return {x:(l+r)/2+(w/2-cx)/k,y:(t+b)/2+(h/2-cy)/k,k};
   }
-  let tripStops=[],tripLine;
+  let tripStops=[],tripLine,tripPlace;
   function focusTarget(f){
     if(f?.geometry.type==='LineString'){
       const {width,height,cx,cy}=view();
@@ -418,6 +418,11 @@ export function createPreview({canvas,onSelect,dropPin,insets=()=>({})}){
       ctx.fillStyle='white';ctx.font='bold 14px '+font;ctx.textAlign='center';ctx.textBaseline='middle';
       ctx.fillText(i?'B':'A',x,y);
     });
+    if(tripPlace){
+      const [x,y]=screen(project(tripPlace.xy));
+      ctx.beginPath();ctx.arc(x,y,9,0,2*Math.PI);
+      ctx.fillStyle='#b42318';ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='white';ctx.stroke();
+    }
     ctx.restore();
     if(fade){
       const opacity=1-(time-fade.start)/150;
@@ -587,7 +592,7 @@ export function createPreview({canvas,onSelect,dropPin,insets=()=>({})}){
   canvas.style.touchAction='none';canvas.style.cursor='grab';
   resize();
   return {update,resize,focus,home,stop,
-    itinerary(stops,line){tripStops=stops;tripLine=line;schedule();},
+    itinerary(stops,line,place){tripStops=stops;tripLine=line;tripPlace=place;schedule();},
     zoom(delta){const {cx,cy}=view();zoomAt(2**delta,[cx,cy],[cx,cy],true);},
     destroy(){stop();signal.abort();pointers.clear();}
   };

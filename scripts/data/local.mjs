@@ -91,6 +91,29 @@ export function check1218(dir=osm1218){
   return {revision:m.revision.id,poi:data.poi.size,businesses:data.companies.size,linked:links.size,combined,
     wards_poi:wardsWith(data.poi),wards_businesses:wardsWith(data.companies)};
 }
+export const clean20=base+'clean20/';
+// Corrections only: every row equals its parent row except the edits listed in the manifest; nothing is added.
+export function checkClean20(dir=clean20){
+  const {removed,changes}=json(dir+'manifest.json').sources.CLEAN20;
+  // The same OSM id can be a place and a business, so an edit names its file too.
+  const at=x=>x.file+'|'+x.id,gone=new Set(removed.map(at)),edits=Map.groupBy(changes,at);
+  assert(removed.every(r=>r.why)&&changes.every(c=>c.why&&['category','address','name','source_license'].includes(c.field)));
+  const seen=new Set();
+  const patch=(list,file)=>list.filter(f=>!(gone.has(at({file,id:f.id}))&&seen.add(at({file,id:f.id})))).map(f=>{
+    for(const {field,from,to} of edits.get(at({file,id:f.id}))||[]){
+      assert.equal(f.properties[field]??null,from,f.id);seen.add(at({file,id:f.id}));
+      if(to===null)delete f.properties[field];else f.properties[field]=to;
+    }
+    return f;
+  });
+  const r=checkJoined(dir,fill19,'clean20','hp-clean-20261220','e1511737869139266bc05d72239853edec6c6daee213f5b6b214533e91909c8a',patch);
+  assert.equal(seen.size,new Set([...gone,...edits.keys()]).size);
+  return {...r,removed:removed.length,changed:changes.length};
+}
+export const fill19=base+'fill19/';
+export function checkFill19(dir=fill19){return checkJoined(dir,full19,'fill19','hp-fill-20261219','48bf1a650fcae7f72ed927e555c73fa629749f12c454c97a8146cdbb12e175c2');}
+export const full19=base+'full19/';
+export function checkFull19(dir=full19){return checkJoined(dir,review19,'full19','hp-full-20261219','8f1ecbd8d54d550f7e4a13a5622c9d2dc03a9570c68f36ddac4efa8dedb2bfce');}
 export const review19=base+'poi_review19/';
 export function checkReview19(dir=review19){return checkJoined(dir,target19,'poi_review19','hp-review-20261219','2077ada704304d759c14da2962f52158b2c56ba5e6306ae81e3c8deb23f75d80');}
 export const target19=base+'target19/';
@@ -102,7 +125,7 @@ export function checkGap19(dir=gap19){return checkJoined(dir,ward18,'gap19','hp-
 export const ward18=base+'ward18/';
 export function checkWard18(dir=ward18){return checkJoined(dir,osm1218,'ward18','hp-ward-20261218-18','9b6e078a8f19170d0722f1aa3e6cdd30b139756f22b5d9bbf168cd9b1f70e899');}
 export function checkExpand17(dir=expand17){return checkJoined(dir,sites1136,'expand17','hp-expand-20261218-17','e7f1aa9c6d0af7a4cc5cac7d76b8c8364170ac93f45436682ae47c7410ec86eb');}
-function checkJoined(dir,parent,folder,revision,digest){
+function checkJoined(dir,parent,folder,revision,digest,patch=list=>list){
   const m=json(dir+'manifest.json'),prior=json(parent+'manifest.json'),spec=normalize(m);
   assert.equal(m.revision.id,revision);
   assert.equal(m.distribution,'internal_only');
@@ -120,9 +143,10 @@ function checkJoined(dir,parent,folder,revision,digest){
   for(const id of ['poi','companies']){
     const l=spec[id],index=data[id]=new Map();
     for(const part of [l,l.review]){
-      const before=json(parent+part.file).features,after=json(dir+part.file).features;
+      const before=patch(json(parent+part.file).features,part.file),after=json(dir+part.file).features;
       if(folder==='ward18'&&part.file==='businesses.geojson')before.find(f=>f.id==='way/743224594').properties.related_poi_id='way/743224594';
       assert.deepEqual(after.slice(0,before.length),before);
+      if(folder==='clean20')assert.equal(after.length,before.length);
       assert.equal(after.length,part===l?(l.core_count??l.osm_count):part.count);
       for(const [i,f] of after.entries()){
         assert(!index.has(f.id),f.id);index.set(f.id,f);
@@ -131,7 +155,8 @@ function checkJoined(dir,parent,folder,revision,digest){
         assert(f.geometry.type==='Point'&&xy.length===2&&xy.every(Number.isFinite));
         assert.deepEqual(wards.filter(w=>intersects(xy,w.geometry)).map(w=>w.id),[p.ward_code],f.id);
         assert(p.source&&p.coordinate_method);
-        assert.equal(p.source_license,part===l?'ODbL-1.0':'CDLA-Permissive-2.0');
+        // Branch lists from AllThePlaces are CC0 and sit next to the CDLA rows from hp-fill-20261219 on.
+        if(!(folder==='fill19'&&part!==l&&p.provider==='AllThePlaces'&&p.source_license==='CC0-1.0'))assert.equal(p.source_license,part===l?'ODbL-1.0':'CDLA-Permissive-2.0');
         if(part!==l)assert(p.review_only&&p.provider&&p.dataset_release);
         if(id==='companies')assert(p.verification&&p.name&&p.operating_status==='unknown');
       }
@@ -151,7 +176,7 @@ function checkJoined(dir,parent,folder,revision,digest){
     if(!ref)continue;
     const poi=data.poi.get(ref);
     assert(poi&&!links.has(ref)&&poi.properties.ward_code===p.ward_code);
-    if(['poi_review19','target19','deep19','gap19','ward18'].includes(folder)&&ref==='way/743224594'){
+    if(['clean20','fill19','full19','poi_review19','target19','deep19','gap19','ward18'].includes(folder)&&ref==='way/743224594'){
       const [x,y]=poi.geometry.coordinates,[u,v]=f.geometry.coordinates;
       assert.equal(f.id,ref);assert(Math.hypot(x-u,y-v)<1e-6);
     }else assert.deepEqual(poi.geometry.coordinates,f.geometry.coordinates);
@@ -406,6 +431,9 @@ async function prepare(dir){
   }
 }
 if(import.meta.main){
+  if(existsSync(clean20+'manifest.json'))console.log(checkClean20());
+  if(existsSync(fill19+'manifest.json'))console.log(checkFill19());
+  if(existsSync(full19+'manifest.json'))console.log(checkFull19());
   if(existsSync(review19+'manifest.json'))console.log(checkReview19());
   if(existsSync(target19+'manifest.json'))console.log(checkTarget19());
   if(existsSync(deep19+'manifest.json'))console.log(checkDeep19());
